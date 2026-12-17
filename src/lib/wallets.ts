@@ -1,5 +1,5 @@
 import type { Chain, CosmosProvider, WalletKind, WalletSession } from "../types";
-import { convertAddress } from "./bech32";
+import { convertAddress, evmToBech32 } from "./bech32";
 
 const KNOWN_CHAIN_IDS = new Set([
   "cosmoshub-4",
@@ -52,10 +52,16 @@ const KNOWN_CHAIN_IDS = new Set([
   "sentinelhub-2",
 ]);
 
+type EthereumProvider = {
+  isMetaMask?: boolean;
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+};
+
 type WindowProviders = Window & {
   luxa?: CosmosProvider;
   keplr?: CosmosProvider;
   cosmostation?: { providers?: { keplr?: CosmosProvider } };
+  ethereum?: EthereumProvider;
 };
 
 function providers(): WindowProviders {
@@ -68,6 +74,7 @@ export function detectWallets(): Record<WalletKind, boolean> {
     spider: Boolean(w.luxa),
     keplr: Boolean(w.keplr),
     cosmostation: Boolean(w.cosmostation?.providers?.keplr),
+    metamask: Boolean(w.ethereum),
   };
 }
 
@@ -75,7 +82,8 @@ export function providerFor(kind: WalletKind): CosmosProvider | null {
   const w = providers();
   if (kind === "spider") return w.luxa ?? null;
   if (kind === "keplr") return w.keplr ?? null;
-  return w.cosmostation?.providers?.keplr ?? null;
+  if (kind === "cosmostation") return w.cosmostation?.providers?.keplr ?? null;
+  return null;
 }
 
 function currency(denom: string, symbol: string, decimals: number) {
@@ -120,6 +128,42 @@ async function suggestIfNeeded(provider: CosmosProvider, chain: Chain, force = f
 }
 
 export async function connectWallet(kind: WalletKind, chains: Chain[]): Promise<WalletSession> {
+  if (kind === "metamask") {
+    const eth = providers().ethereum;
+    if (!eth) throw new Error("wallet-missing");
+    const res = await eth.request({ method: "eth_requestAccounts" });
+    const accounts = Array.isArray(res) ? res.filter((x): x is string => typeof x === "string") : [];
+    const ethAddr = accounts[0];
+    if (!ethAddr) throw new Error("No MetaMask account selected.");
+    const addresses: Record<string, string> = {};
+    for (const chain of chains) {
+      if (chain.slip44 === 60) {
+        try {
+          addresses[chain.name] = evmToBech32(ethAddr, chain.prefix);
+        } catch {
+          /* skip invalid prefix */
+        }
+      }
+    }
+    const shim: CosmosProvider = {
+      enable: async () => {
+        throw new Error("MetaMask only supports EVM chains (slip44: 60). Use Spider Vault or Keplr to sign Cosmos IBC transactions.");
+      },
+      getOfflineSigner: () => {
+        throw new Error("MetaMask cannot sign Cosmos Amino/Direct IBC transactions directly.");
+      },
+      getKey: async () => {
+        throw new Error("MetaMask key lookup is EVM-only.");
+      },
+    };
+    return {
+      kind: "metamask",
+      accountName: `${ethAddr.slice(0, 6)}…${ethAddr.slice(-4)}`,
+      provider: shim,
+      addresses,
+    };
+  }
+
   const provider = providerFor(kind);
   if (!provider) throw new Error("wallet-missing");
   if (chains.length === 0) throw new Error("no-chains-loaded");
@@ -171,4 +215,5 @@ export const WALLET_LINKS: Record<WalletKind, string> = {
   spider: "https://chromewebstore.google.com/detail/spider-vault/jfhaclclifggggclkpeakpgddohpdbmm",
   keplr: "https://www.keplr.app/download",
   cosmostation: "https://www.cosmostation.io/products/cosmostation_extension",
+  metamask: "https://metamask.io/download/",
 };

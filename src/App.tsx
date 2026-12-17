@@ -296,6 +296,14 @@ export function App() {
     spider: "Spider Vault",
     keplr: "Keplr",
     cosmostation: "Cosmostation",
+    metamask: "MetaMask",
+  };
+
+  const walletIcons: Record<WalletKind, string> = {
+    spider: "/wallets/spider.png",
+    keplr: "/wallets/keplr.png",
+    cosmostation: "/wallets/cosmostation.jpg",
+    metamask: "/wallets/metamask.jpg",
   };
 
   const scanStats = useMemo(() => {
@@ -621,7 +629,13 @@ export function App() {
             const installed = wallets[kind];
             const isConnecting = connectingWallet === kind;
             const badgeColor =
-              kind === "spider" ? "#22d3ee" : kind === "keplr" ? "#a855f7" : "#38bdf8";
+              kind === "spider"
+                ? "#22d3ee"
+                : kind === "keplr"
+                  ? "#a855f7"
+                  : kind === "cosmostation"
+                    ? "#38bdf8"
+                    : "#f97316";
             return installed ? (
               <button
                 key={kind}
@@ -631,8 +645,8 @@ export function App() {
                 onClick={() => void chooseWallet(kind)}
               >
                 <span className="bm-wallet-left">
-                  <span className="bm-wallet-avatar" style={{ borderColor: badgeColor, color: badgeColor }}>
-                    {kind === "spider" ? "SV" : kind === "keplr" ? "K" : "C"}
+                  <span className="bm-wallet-avatar" style={{ borderColor: badgeColor }}>
+                    <img src={walletIcons[kind]} alt={walletLabels[kind]} className="bm-wallet-img" />
                   </span>
                   <span className="bm-wallet-info">
                     <strong>{walletLabels[kind]}</strong>
@@ -659,8 +673,8 @@ export function App() {
                 className="bm-wallet-card muted"
               >
                 <span className="bm-wallet-left">
-                  <span className="bm-wallet-avatar" style={{ borderColor: "rgba(148,163,184,0.3)", color: "#94a3b8" }}>
-                    {kind === "spider" ? "SV" : kind === "keplr" ? "K" : "C"}
+                  <span className="bm-wallet-avatar" style={{ borderColor: "rgba(148,163,184,0.3)" }}>
+                    <img src={walletIcons[kind]} alt={walletLabels[kind]} className="bm-wallet-img" />
                   </span>
                   <span className="bm-wallet-info">
                     <strong>{walletLabels[kind]}</strong>

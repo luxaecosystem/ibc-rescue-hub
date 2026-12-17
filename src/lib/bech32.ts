@@ -18,3 +18,15 @@ export function isBech32(address: string): boolean {
     return false;
   }
 }
+
+export function evmToBech32(ethAddress: string, prefix: string): string {
+  const hex = ethAddress.trim().replace(/^0x/i, "");
+  if (!/^[0-9a-fA-F]{40}$/.test(hex)) {
+    throw new Error("Invalid EVM address");
+  }
+  const bytes = new Uint8Array(20);
+  for (let i = 0; i < 20; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bech32.encode(prefix, bech32.toWords(bytes));
+}

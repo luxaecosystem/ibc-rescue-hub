@@ -148,7 +148,7 @@ export type RouteSimulation = {
   note?: string;
 };
 
-export type WalletKind = "spider" | "keplr" | "cosmostation";
+export type WalletKind = "spider" | "keplr" | "cosmostation" | "metamask";
 
 export type CosmosProvider = {
   enable: (chainIds: string | string[]) => Promise<void>;

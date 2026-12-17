@@ -1978,15 +1978,24 @@ dialog.bm-wallet-dialog::backdrop {
 }
 
 .bm-wallet-avatar {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   border: 1px solid;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.9);
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: 800;
+  overflow: hidden;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.bm-wallet-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 
 .bm-wallet-info {
