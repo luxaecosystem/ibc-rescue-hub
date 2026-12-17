@@ -560,7 +560,7 @@ export function WebTerminal({
             <div key={entry.id} className="bm-p10k-block">
               <div className="bm-p10k-top">
                 <span className="bm-p10k-left">
-                  <span className="bm-p10k-user">◈ luxa</span>
+                  <span className="bm-p10k-user"><img src="/luxa-term-icon.png" alt="" className="bm-p10k-ico" />luxa</span>
                   <span className="bm-p10k-dim"> at </span>
                   <span className="bm-p10k-host">rescue-hub</span>
                   <span className="bm-p10k-dim"> in </span>
@@ -590,7 +590,7 @@ export function WebTerminal({
         <div className="bm-p10k-block bm-p10k-active">
           <div className="bm-p10k-top">
             <span className="bm-p10k-left">
-              <span className="bm-p10k-user">◈ luxa</span>
+              <span className="bm-p10k-user"><img src="/luxa-term-icon.png" alt="" className="bm-p10k-ico" />luxa</span>
               <span className="bm-p10k-dim"> at </span>
               <span className="bm-p10k-host">rescue-hub</span>
               <span className="bm-p10k-dim"> in </span>

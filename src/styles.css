@@ -1724,8 +1724,19 @@ dialog h2 { margin: 0; font-size: 32px; }
 }
 
 .bm-p10k-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: #e2e8f0;
   font-weight: 600;
+}
+
+.bm-p10k-ico {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-block;
 }
 
 .bm-p10k-dim {
