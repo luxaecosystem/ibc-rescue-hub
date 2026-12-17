@@ -32,6 +32,8 @@ type Props = {
   index: ChainSummary[];
   address: string;
   scans: ChainScan[];
+  scanning?: boolean;
+  liveProgress?: string[];
   osmosis?: Chain;
   luxa?: Chain;
   onScanComplete?: (results: ChainScan[], scannedAddress: string) => void;
@@ -67,6 +69,8 @@ export function WebTerminal({
   index,
   address,
   scans,
+  scanning = false,
+  liveProgress = [],
   osmosis,
   luxa,
   onScanComplete,
@@ -100,6 +104,8 @@ export function WebTerminal({
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const prevScanningRef = useRef(false);
+  const seenProgressRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(nowTime()), 1000);
@@ -111,6 +117,73 @@ export function WebTerminal({
       setLastScans(scans);
     }
   }, [scans, lastScans.length]);
+
+  // Mirror top-bar Scan live progress into the big Terminal in real time
+  useEffect(() => {
+    if (scanning && !prevScanningRef.current) {
+      prevScanningRef.current = true;
+      seenProgressRef.current.clear();
+      const target = address.trim() || "wallet";
+      setEntries((prev) => [
+        ...prev.slice(-300),
+        {
+          kind: "cmd",
+          id: nextId.current++,
+          cmd: `scan ${target}`,
+          time: nowTime(),
+          ok: true,
+          branch: `${selected.size} chains`,
+        },
+        {
+          kind: "line",
+          id: nextId.current++,
+          text: `┌─ Scanning ${target} across ${selected.size} chains...`,
+          tone: "live",
+        },
+      ]);
+    }
+    if (scanning && liveProgress.length > 0) {
+      const fresh: { text: string; tone: LineTone }[] = [];
+      for (const row of liveProgress) {
+        if (seenProgressRef.current.has(row)) continue;
+        seenProgressRef.current.add(row);
+        const tone: LineTone = row.includes(": error")
+          ? "bad"
+          : row.includes(": skipped")
+            ? "dim"
+            : row.includes(": done")
+              ? "ok"
+              : "live";
+        fresh.push({ text: `├─ $${row}`, tone });
+      }
+      if (fresh.length > 0) pushLines(fresh);
+    }
+    if (!scanning && prevScanningRef.current) {
+      prevScanningRef.current = false;
+      setLastScans(scans);
+      let totalVouchers = 0;
+      let readyCount = 0;
+      const summaryLines: { text: string; tone: LineTone }[] = [];
+      for (const r of scans) {
+        for (const h of r.ibc) {
+          totalVouchers++;
+          const ready = Boolean(h.health?.open && h.health.clientActive && r.gasOk);
+          if (ready) readyCount++;
+          const amt = formatUnits(h.amount, h.decimals);
+          const tag = ready ? "[READY]" : "[BLOCKED]";
+          summaryLines.push({
+            text: `├─ ${tag} ${r.chain.prettyName}: ${amt} ${h.symbol} (${shortDenom(h.denom)}) -> ${h.originName ?? "origin"}`,
+            tone: ready ? "ok" : "bad",
+          });
+        }
+      }
+      summaryLines.push({
+        text: `└─ Scan complete: ${scans.length} chains, ${totalVouchers} IBC vouchers (${readyCount} ready to unwind).`,
+        tone: totalVouchers > 0 ? "ok" : "live",
+      });
+      pushLines(summaryLines);
+    }
+  }, [scanning, liveProgress, scans, address, selected.size]);
 
   useEffect(() => {
     if (bodyRef.current) {

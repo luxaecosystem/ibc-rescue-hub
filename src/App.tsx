@@ -199,6 +199,7 @@ export function App() {
     const ctrl = new AbortController();
     scanAbort.current = ctrl;
     setScanning(true);
+    setTab("terminal");
     setProgress([]);
     setScans([]);
     try {
@@ -464,6 +465,8 @@ export function App() {
             index={index}
             address={address}
             scans={scans}
+            scanning={scanning}
+            liveProgress={progress}
             osmosis={osmosis}
             luxa={luxa}
             onScanComplete={(results, scannedAddr) => {
