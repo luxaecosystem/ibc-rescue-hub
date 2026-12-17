@@ -663,19 +663,7 @@ export function ChainMap({
                       {modalLinks.map((link) => {
                         const otherId = link.a === modalNode.id ? link.b : link.a;
                         const other = nodes.find((node) => node.id === otherId);
-                        const PAGE_SIZE = 9;
-  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
-  const safeChainPage = Math.min(chainPage, totalChainPages);
-  const pagedRows = useMemo(
-    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
-    [unifiedRows, safeChainPage],
-  );
-
-  useEffect(() => {
-    setChainPage(1);
-  }, [query, filterMode]);
-
-  return (
+                        return (
                           <li key={`${link.a}-${link.b}-${link.channel}`}>
                             <button
                               type="button"
@@ -834,19 +822,7 @@ export function ChainMap({
                   ? "url(#bm-arrow-return)"
                   : "url(#bm-arrow-open)";
 
-              const PAGE_SIZE = 9;
-  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
-  const safeChainPage = Math.min(chainPage, totalChainPages);
-  const pagedRows = useMemo(
-    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
-    [unifiedRows, safeChainPage],
-  );
-
-  useEffect(() => {
-    setChainPage(1);
-  }, [query, filterMode]);
-
-  return (
+              return (
                 <path
                   key={`${link.a}-${link.b}-${link.channel}-${idxOnPair}`}
                   d={d}
@@ -872,19 +848,8 @@ export function ChainMap({
             const logo = node.r * 0.86;
             const floatDur = `${(4.2 + (idx % 7) * 0.38).toFixed(2)}s`;
             const floatDelay = `${(-((idx * 0.7) % 4.5)).toFixed(2)}s`;
-            const PAGE_SIZE = 9;
-  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
-  const safeChainPage = Math.min(chainPage, totalChainPages);
-  const pagedRows = useMemo(
-    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
-    [unifiedRows, safeChainPage],
-  );
 
-  useEffect(() => {
-    setChainPage(1);
-  }, [query, filterMode]);
-
-  return (
+            return (
               <g
                 key={node.id}
                 filter={isActive ? "url(#bm-glow-active)" : "url(#bm-glow)"}
