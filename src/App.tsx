@@ -428,13 +428,11 @@ export function App() {
             </>
           )}
         </div>
-        <span className="bm-subbar-hint">
-          {scans.length > 0 && tab !== "terminal"
-            ? `${scanStats.readyVouchers} ${lang === "it" ? "pronti" : "ready"} · ${scanStats.blockedVouchers} ${lang === "it" ? "bloccati" : "blocked"}`
-            : tab === "read"
-              ? t(lang, "readHint")
-              : t(lang, "diagnoseHint")}
-        </span>
+        {scans.length > 0 && tab !== "terminal" && (
+          <span className="bm-subbar-hint">
+            {`${scanStats.readyVouchers} ${lang === "it" ? "pronti" : "ready"} · ${scanStats.blockedVouchers} ${lang === "it" ? "bloccati" : "blocked"}`}
+          </span>
+        )}
       </div>
 
       {loading && <p className="hint bm-loading">{t(lang, "loadingChains")}</p>}
