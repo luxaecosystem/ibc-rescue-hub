@@ -327,17 +327,6 @@ export function App() {
       <header className="bm-topbar">
         <div className="bm-brand">
           <img className="bm-mark" src="/logo.png" alt="IBC Rescue Hub" />
-          <nav className="bm-tabs" aria-label="Workspace modes">
-            <button type="button" className={tab === "diagnose" ? "on" : ""} onClick={() => setTab("diagnose")}>
-              {t(lang, "tabDiagnose")}
-            </button>
-            <button type="button" className={tab === "read" ? "on" : ""} onClick={() => setTab("read")}>
-              {t(lang, "tabRead")}
-            </button>
-            <button type="button" className={tab === "terminal" ? "on" : ""} onClick={() => setTab("terminal")}>
-              Terminal
-            </button>
-          </nav>
         </div>
 
         {tab !== "terminal" ? (
@@ -388,6 +377,17 @@ export function App() {
 
       <div className="bm-subbar">
         <div className="bm-steps-inline">
+          <nav className="bm-tabs" aria-label="Workspace modes">
+            <button type="button" className={tab === "diagnose" ? "on" : ""} onClick={() => setTab("diagnose")}>
+              {t(lang, "tabDiagnose")}
+            </button>
+            <button type="button" className={tab === "read" ? "on" : ""} onClick={() => setTab("read")}>
+              {t(lang, "tabRead")}
+            </button>
+            <button type="button" className={tab === "terminal" ? "on" : ""} onClick={() => setTab("terminal")}>
+              Terminal
+            </button>
+          </nav>
           {scans.length > 0 && tab !== "terminal" ? (
             <>
               <button
@@ -425,29 +425,11 @@ export function App() {
               >
                 {lang === "it" ? "Tutte" : "All"} ({selected.length})
               </button>
-              <button
-                type="button"
-                className="bm-filter-pill"
-                onClick={() => setTab("terminal")}
-              >
-                {lang === "it" ? "Terminale" : "Terminal"} ↗
-              </button>
             </>
           ) : (
-            <>
-              <span className="bm-step-pill">
-                <b>{selected.length}</b> {lang === "it" ? "chain attive" : "active chains"}
-              </span>
-              {tab !== "terminal" && (
-                <button
-                  type="button"
-                  className="bm-filter-pill"
-                  onClick={() => setTab("terminal")}
-                >
-                  {lang === "it" ? "Apri Terminale" : "Open Terminal"}
-                </button>
-              )}
-            </>
+            <span className="bm-step-pill">
+              <b>{selected.length}</b> {lang === "it" ? "chain attive" : "active chains"}
+            </span>
           )}
         </div>
         <span className="bm-subbar-hint">
