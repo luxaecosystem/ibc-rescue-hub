@@ -606,6 +606,18 @@ export function WebTerminal({
           >
             export csv
           </button>
+          <button
+            type="button"
+            className="bm-webterm-chip"
+            onClick={() => {
+              const txt = entries
+                .map((e) => (e.kind === "cmd" ? `$ ${e.cmd}` : e.text))
+                .join("\n");
+              void navigator.clipboard?.writeText(txt);
+            }}
+          >
+            copy
+          </button>
           <button type="button" className="bm-webterm-chip" onClick={() => void runCommand("clear")}>
             clear
           </button>
@@ -625,7 +637,10 @@ export function WebTerminal({
       <div
         className="bm-mac-body"
         ref={bodyRef}
-        onClick={() => inputRef.current?.focus()}
+        onClick={() => {
+          const sel = window.getSelection()?.toString();
+          if (!sel) inputRef.current?.focus();
+        }}
       >
         {entries.map((entry) =>
           entry.kind === "cmd" ? (

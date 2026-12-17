@@ -1703,6 +1703,7 @@ dialog h2 { margin: 0; font-size: 32px; }
   white-space: pre-wrap;
   word-break: break-word;
   cursor: text;
+  user-select: text;
 }
 
 .bm-p10k-block {
