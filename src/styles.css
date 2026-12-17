@@ -975,7 +975,7 @@ dialog h2 { margin: 0; font-size: 32px; }
 .bm-floating-dock {
   position: absolute;
   bottom: 14px;
-  left: 278px;
+  left: 16px;
   right: 16px;
   z-index: 12;
   border-radius: 14px;
@@ -1073,7 +1073,7 @@ dialog h2 { margin: 0; font-size: 32px; }
 .bm-zoom-controls {
   position: absolute;
   top: 16px;
-  left: 278px;
+  left: 16px;
   z-index: 13;
   display: flex;
   align-items: center;
@@ -1132,6 +1132,162 @@ dialog h2 { margin: 0; font-size: 32px; }
 @media (prefers-reduced-motion: reduce) {
   .bm-bubble-float {
     animation: none !important;
+  }
+}
+
+@keyframes bmModalDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.bm-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(5, 6, 15, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 58px 18px 24px;
+  overflow: auto;
+}
+.bm-bubble-modal {
+  width: min(740px, 100%);
+  border-radius: 18px;
+  background: rgba(12, 14, 28, 0.96);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75), 0 0 32px rgba(34, 211, 238, 0.12);
+  padding: 18px;
+  animation: bmModalDrop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bm-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bm-modal-exclude {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  background: rgba(251, 113, 133, 0.12);
+  color: #fda4af;
+  font-size: 12px;
+}
+.bm-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  display: grid;
+  place-items: center;
+}
+.bm-modal-close:hover {
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+.bm-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.bm-modal-col {
+  min-width: 0;
+}
+.bm-modal-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bm-kpi {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bm-kpi span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.bm-kpi b {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: #f8fafc;
+}
+.bm-kpi.ok b {
+  color: #34d399;
+}
+.bm-modal-addr-box {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.bm-modal-label {
+  display: block;
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.bm-modal-addr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bm-modal-addr-row code {
+  font-size: 11.5px;
+  color: #67e8f9;
+  word-break: break-all;
+}
+.bm-modal-meta-list {
+  margin-top: 10px;
+  display: grid;
+  gap: 5px;
+}
+.bm-modal-meta-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.bm-modal-meta-list span {
+  color: #94a3b8;
+}
+.bm-modal-meta-list code {
+  color: #e2e8f0;
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .bm-modal-grid {
+    grid-template-columns: 1fr;
   }
 }
 .bm-footer {

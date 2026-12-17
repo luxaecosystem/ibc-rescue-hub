@@ -3,6 +3,7 @@ import type { Lang } from "../i18n";
 import { t } from "../i18n";
 import { formatUnits } from "../lib/format";
 import type { Chain, ChainScan, ChainSummary } from "../types";
+import { CopyButton } from "./CopyButton";
 
 type GNode = {
   id: string;
@@ -159,7 +160,7 @@ function build(activeChains: Chain[], allChains: Chain[], scans: ChainScan[], in
 function onRing(list: GNode[], rx: number, ry: number, turn: number) {
   list.forEach((node, index) => {
     const angle = turn + (index / Math.max(list.length, 1)) * Math.PI * 2;
-    node.x = W / 2 + 70 + Math.cos(angle) * rx;
+    node.x = W / 2 + Math.cos(angle) * rx;
     node.y = H / 2 + Math.sin(angle) * ry;
   });
 }
@@ -167,7 +168,7 @@ function onRing(list: GNode[], rx: number, ry: number, turn: number) {
 function place(nodes: GNode[], links: GLink[]): GNode[] {
   const chains = nodes.filter((n) => n.kind === "chain");
   const tokens = nodes.filter((n) => n.kind === "token");
-  const placed = [...chains, ...tokens].map((node) => ({ ...node, x: W / 2 + 70, y: H / 2, vx: 0, vy: 0 }));
+  const placed = [...chains, ...tokens].map((node) => ({ ...node, x: W / 2, y: H / 2, vx: 0, vy: 0 }));
   const placedChains = placed.filter((n) => n.kind === "chain");
 
   const connectedIds = new Set<string>();
@@ -243,7 +244,7 @@ function place(nodes: GNode[], links: GLink[]): GNode[] {
     for (const node of placed) {
       node.vx *= 0.6;
       node.vy *= 0.6;
-      node.x = Math.min(W - 60, Math.max(275, node.x + node.vx));
+      node.x = Math.min(W - 60, Math.max(60, node.x + node.vx));
       node.y = Math.min(H - 64, Math.max(46, node.y + node.vy));
     }
   }
@@ -286,6 +287,7 @@ export function ChainMap({
   const [nodes, setNodes] = useState(graph.nodes);
   const [hover, setHover] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [modalId, setModalId] = useState<string | null>(null);
   const [broken, setBroken] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "selected">("all");
@@ -297,6 +299,14 @@ export function ChainMap({
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => setNodes(graph.nodes), [graph]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   function fitAll() {
     if (nodes.length === 0) {
@@ -313,12 +323,12 @@ export function ChainMap({
     }
     const bw = Math.max(120, maxX - minX);
     const bh = Math.max(120, maxY - minY);
-    const padW = W - 300;
+    const padW = W - 100;
     const padH = H - 100;
     const nextZoom = Math.min(1.8, Math.max(0.45, Math.min(padW / bw, padH / bh)));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const targetX = 270 + (W - 270) / 2;
+    const targetX = W / 2;
     const targetY = H / 2 - 10;
     setZoom(Number(nextZoom.toFixed(2)));
     setPan({
@@ -359,10 +369,11 @@ export function ChainMap({
     });
   }
 
-  const focusId = picked || hover || nodes[0]?.id || null;
-  const focus = nodes.find((node) => node.id === focusId) ?? null;
-  const focusLinks = focus ? graph.links.filter((link) => link.a === focus.id || link.b === focus.id) : [];
-  const focusScan = focus ? scans.find((s) => s.chain.name === focus.chainName) : undefined;
+  const focusId = picked || hover || null;
+  const modalNode = nodes.find((node) => node.id === modalId) ?? null;
+  const modalLinks = modalNode ? graph.links.filter((link) => link.a === modalNode.id || link.b === modalNode.id) : [];
+  const modalScan = modalNode ? scans.find((s) => s.chain.name === modalNode.chainName) : undefined;
+  const modalChain = modalNode ? chains.find((c) => c.name === modalNode.chainName) : undefined;
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
   const scanByName = useMemo(() => new Map(scans.map((s) => [s.chain.name, s])), [scans]);
 
@@ -455,97 +466,144 @@ export function ChainMap({
 
   return (
     <section className="bm-board" aria-label={t(lang, "mapTitle")}>
-      {/* Center 3D Bubble Canvas + Floating Left Detail Card */}
+      {/* Full-canvas 3D Bubble Map + Slide-down Modal on Click */}
       <div className="bm-stage">
-        <aside className="bm-detail-card">
-          <div className="bm-detail-head">
-            <span>{t(lang, "mapSide")}</span>
-            <span className="bm-badge-live">{selected.length} {lang === "it" ? "attive" : "active"}</span>
+        {modalNode && (
+          <div className="bm-modal-backdrop" onClick={() => setModalId(null)}>
+            <div className="bm-bubble-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={modalNode.label}>
+              <header className="bm-modal-head">
+                <div className="bm-focus-row">
+                  {modalNode.image && !broken[modalNode.id] ? (
+                    <img src={modalNode.image} alt="" />
+                  ) : (
+                    <span className="bm-focus-fallback">{modalNode.label.slice(0, 2).toUpperCase()}</span>
+                  )}
+                  <div className="bm-focus-meta">
+                    <strong>{modalNode.label}{modalNode.subLabel ? ` · ${modalNode.subLabel}` : ""}</strong>
+                    <span className="bm-focus-id">{modalNode.chainId || modalNode.id}</span>
+                  </div>
+                </div>
+                <div className="bm-modal-actions">
+                  <span className="bm-badge-live">{selected.length} {lang === "it" ? "attive" : "active"}</span>
+                  {modalNode.kind === "chain" && selected.includes(modalNode.id) && (
+                    <button
+                      type="button"
+                      className="bm-modal-exclude"
+                      onClick={() => {
+                        onToggle(modalNode.id);
+                        setModalId(null);
+                      }}
+                    >
+                      {lang === "it" ? "Escludi" : "Exclude"}
+                    </button>
+                  )}
+                  <button type="button" className="bm-modal-close" onClick={() => setModalId(null)} aria-label="Close">
+                    ✕
+                  </button>
+                </div>
+              </header>
+
+              <div className="bm-modal-grid">
+                <div className="bm-modal-col">
+                  <div className="bm-modal-kpis">
+                    <div className="bm-kpi">
+                      <span>{t(lang, "mapLinks")}</span>
+                      <b>{modalLinks.length}</b>
+                    </div>
+                    <div className="bm-kpi ok">
+                      <span>IBC</span>
+                      <b>{modalNode.ibcCount}</b>
+                    </div>
+                    <div className="bm-kpi">
+                      <span>Native</span>
+                      <b>{modalNode.nativeCount}</b>
+                    </div>
+                    <div className="bm-kpi">
+                      <span>Slip44</span>
+                      <b>{modalChain?.slip44 ?? "—"}</b>
+                    </div>
+                  </div>
+
+                  {modalScan?.address && (
+                    <div className="bm-modal-addr-box">
+                      <span className="bm-modal-label">{t(lang, "addressLabel")}</span>
+                      <div className="bm-modal-addr-row">
+                        <code>{modalScan.address}</code>
+                        <CopyButton compact value={modalScan.address} lang={lang} />
+                      </div>
+                    </div>
+                  )}
+
+                  {modalChain && (
+                    <div className="bm-modal-meta-list">
+                      <div><span>Chain ID</span><code>{modalChain.chainId}</code></div>
+                      <div><span>Prefix</span><code>{modalChain.prefix}1...</code></div>
+                      <div><span>Denom</span><code>{modalChain.feeDenom || modalChain.symbol}</code></div>
+                      {modalChain.rest && <div><span>REST</span><code>{modalChain.rest}</code></div>}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bm-modal-col">
+                  <div className="bm-detail-links-title">{lang === "it" ? "Saldi & Voucher IBC" : "Balances & IBC Vouchers"}</div>
+                  {modalScan && (modalScan.native.length > 0 || modalScan.ibc.length > 0) ? (
+                    <div className="bm-detail-balances">
+                      {modalScan.native.map((n) => (
+                        <div key={n.denom} className="bm-detail-bal-row">
+                          <span>{n.symbol}</span>
+                          <b>{formatUnits(n.amount, n.decimals)}</b>
+                        </div>
+                      ))}
+                      {modalScan.ibc.map((h) => (
+                        <div key={h.denom} className="bm-detail-bal-row ibc">
+                          <span>{h.symbol} · {h.originName || "IBC"}</span>
+                          <b>{formatUnits(h.amount, h.decimals)}</b>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="bm-empty">
+                      {modalScan
+                        ? (lang === "it" ? "Nessun saldo rilevato su questa chain." : "No balances detected on this chain.")
+                        : (lang === "it" ? "Avvia lo Scan per leggere i saldi." : "Run Scan to inspect live balances.")}
+                    </p>
+                  )}
+
+                  <div className="bm-detail-links-title">{t(lang, "mapLinks")}</div>
+                  <div className="bm-arrow-legend">
+                    <span><i className="out" /> {lang === "it" ? "Andata" : "Outbound"}</span>
+                    <span><i className="ret" /> {lang === "it" ? "Ritorno" : "Return"}</span>
+                    <span><i className="closed" /> {lang === "it" ? "Chiuso" : "Closed"}</span>
+                  </div>
+                  {modalLinks.length === 0 ? (
+                    <p className="bm-empty">{t(lang, "mapNone")}</p>
+                  ) : (
+                    <ul className="bm-link-list">
+                      {modalLinks.map((link) => {
+                        const otherId = link.a === modalNode.id ? link.b : link.a;
+                        const other = nodes.find((node) => node.id === otherId);
+                        return (
+                          <li key={`${link.a}-${link.b}-${link.channel}`}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPicked(otherId);
+                                setModalId(otherId);
+                              }}
+                            >
+                              <span>{other ? `${other.label}${other.subLabel ? ` (${other.subLabel})` : ""}` : otherId}</span>
+                              <em className={link.open ? "open" : "closed"}>{link.channel}</em>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-          {focus ? (
-            <>
-              <div className="bm-focus-row">
-                {focus.image && !broken[focus.id] ? (
-                  <img src={focus.image} alt="" />
-                ) : (
-                  <span className="bm-focus-fallback">{focus.label.slice(0, 2).toUpperCase()}</span>
-                )}
-                <div className="bm-focus-meta">
-                  <strong>{focus.label}{focus.subLabel ? ` · ${focus.subLabel}` : ""}</strong>
-                  <span className="bm-focus-id">{focus.chainId || focus.id}</span>
-                </div>
-              </div>
-
-              <div className="bm-stat-pills">
-                <span className="bm-stat-pill">
-                  <b>{focusLinks.length}</b> {t(lang, "mapLinks")}
-                </span>
-                <span className="bm-stat-pill ok">
-                  <b>{focus.ibcCount}</b> IBC
-                </span>
-                <span className="bm-stat-pill">
-                  <b>{focus.nativeCount}</b> Native
-                </span>
-              </div>
-
-              {focusScan?.address && (
-                <p className="bm-focus-addr" title={focusScan.address}>
-                  {focusScan.address.slice(0, 14)}...{focusScan.address.slice(-6)}
-                </p>
-              )}
-
-              {focusScan && (focusScan.native.length > 0 || focusScan.ibc.length > 0) && (
-                <div className="bm-detail-balances">
-                  {focusScan.native.map((n) => (
-                    <div key={n.denom} className="bm-detail-bal-row">
-                      <span>{n.symbol}</span>
-                      <b>{formatUnits(n.amount, n.decimals)}</b>
-                    </div>
-                  ))}
-                  {focusScan.ibc.map((h) => (
-                    <div key={h.denom} className="bm-detail-bal-row ibc">
-                      <span>{h.symbol} (IBC)</span>
-                      <b>{formatUnits(h.amount, h.decimals)}</b>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="bm-detail-links-title">{t(lang, "mapLinks")}</div>
-              <div className="bm-arrow-legend">
-                <span><i className="out" /> {lang === "it" ? "Andata" : "Outbound"}</span>
-                <span><i className="ret" /> {lang === "it" ? "Ritorno" : "Return"}</span>
-                <span><i className="closed" /> {lang === "it" ? "Chiuso" : "Closed"}</span>
-              </div>
-              {focusLinks.length === 0 ? (
-                <p className="bm-empty">{t(lang, "mapNone")}</p>
-              ) : (
-                <ul className="bm-link-list">
-                  {focusLinks.map((link) => {
-                    const otherId = link.a === focus.id ? link.b : link.a;
-                    const other = nodes.find((node) => node.id === otherId);
-                    return (
-                      <li key={`${link.a}-${link.b}-${link.channel}`}>
-                        <button type="button" onClick={() => setPicked(otherId)}>
-                          <span>{other ? `${other.label}${other.subLabel ? ` (${other.subLabel})` : ""}` : otherId}</span>
-                          <em className={link.open ? "open" : "closed"}>{link.channel}</em>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-
-              {focus.kind === "chain" && selected.includes(focus.id) && (
-                <button type="button" className="bm-toggle-focus" onClick={() => onToggle(focus.id)}>
-                  {lang === "it" ? "Escludi dalla scansione" : "Exclude from scan"}
-                </button>
-              )}
-            </>
-          ) : (
-            <p className="bm-empty">{t(lang, "mapPick")}</p>
-          )}
-        </aside>
+        )}
 
         <div className="bm-zoom-controls" aria-label={lang === "it" ? "Controlli zoom" : "Zoom controls"}>
           <button type="button" onClick={() => nudgeZoom(0.2)} title={lang === "it" ? "Ingrandisci" : "Zoom in"}>+</button>
@@ -593,7 +651,10 @@ export function ChainMap({
           }}
           onPointerUp={(event) => {
             const start = down.current;
-            if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) setPicked(start.id);
+            if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5) {
+              setPicked(start.id);
+              setModalId(start.id);
+            }
             drag.current = null;
             down.current = null;
             panDrag.current = null;
@@ -871,6 +932,7 @@ export function ChainMap({
                     onToggle(row.name);
                   }
                   setPicked(row.name);
+                  setModalId(row.name);
                 }}
               >
                 <em>#{idx + 1}</em>
