@@ -31,6 +31,34 @@ type GLink = {
   kind: "hop" | "token";
 };
 
+type AmbientBubble = {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  palIdx: number;
+};
+
+function makeAmbientBubbles(): AmbientBubble[] {
+  const list: AmbientBubble[] = [];
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 2.39996) % (Math.PI * 2);
+    const speed = 0.45 + (i % 4) * 0.16;
+    list.push({
+      id: i,
+      x: 110 + ((i * 173) % (W - 220)),
+      y: 80 + ((i * 127) % (H - 160)),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: 10 + (i % 5) * 3,
+      palIdx: i % 6,
+    });
+  }
+  return list;
+}
+
 const W = 1040;
 const H = 620;
 
@@ -343,6 +371,10 @@ export function ChainMap({
   }, [activeChains, chains, scans, index, mapFilter]);
 
   const [nodes, setNodes] = useState(graph.nodes);
+  const [ambient, setAmbient] = useState<AmbientBubble[]>(makeAmbientBubbles);
+  const ambientRef = useRef<AmbientBubble[]>(ambient);
+  const homeRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const velRef = useRef<Map<string, { vx: number; vy: number }>>(new Map());
   const [hover, setHover] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [modalId, setModalId] = useState<string | null>(null);
@@ -357,7 +389,106 @@ export function ChainMap({
   const panDrag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  useEffect(() => setNodes(graph.nodes), [graph]);
+  useEffect(() => {
+    setNodes(graph.nodes);
+    const homes = new Map<string, { x: number; y: number }>();
+    const vels = new Map<string, { vx: number; vy: number }>();
+    for (const n of graph.nodes) {
+      homes.set(n.id, { x: n.x, y: n.y });
+      vels.set(n.id, { vx: 0, vy: 0 });
+    }
+    homeRef.current = homes;
+    velRef.current = vels;
+  }, [graph]);
+
+  useEffect(() => {
+    let raf = 0;
+    let frame = 0;
+    const step = () => {
+      frame++;
+      const ambs = ambientRef.current;
+      let anyNodeMoved = false;
+
+      setNodes((prevNodes) => {
+        if (prevNodes.length === 0) return prevNodes;
+        const nextNodes = prevNodes.map((n) => ({ ...n }));
+
+        for (const a of ambs) {
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x - a.r < 18) {
+            a.x = 18 + a.r;
+            a.vx = Math.abs(a.vx);
+          } else if (a.x + a.r > W - 18) {
+            a.x = W - 18 - a.r;
+            a.vx = -Math.abs(a.vx);
+          }
+          if (a.y - a.r < 18) {
+            a.y = 18 + a.r;
+            a.vy = Math.abs(a.vy);
+          } else if (a.y + a.r > H - 18) {
+            a.y = H - 18 - a.r;
+            a.vy = -Math.abs(a.vy);
+          }
+
+          for (const n of nextNodes) {
+            const dx = n.x - a.x;
+            const dy = n.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const minDist = a.r + n.r + 3;
+            if (dist < minDist) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+              a.x -= nx * overlap * 0.75;
+              a.y -= ny * overlap * 0.75;
+              // Reflect ambient bubble off the node
+              const dot = a.vx * nx + a.vy * ny;
+              if (dot > 0) {
+                a.vx -= 2 * dot * nx;
+                a.vy -= 2 * dot * ny;
+              }
+              // Push the token/chain node with a gentle collision impulse
+              if (drag.current !== n.id) {
+                const v = velRef.current.get(n.id) ?? { vx: 0, vy: 0 };
+                v.vx += nx * 1.85;
+                v.vy += ny * 1.85;
+                velRef.current.set(n.id, v);
+              }
+            }
+          }
+        }
+
+        for (const n of nextNodes) {
+          if (drag.current === n.id) {
+            homeRef.current.set(n.id, { x: n.x, y: n.y });
+            velRef.current.set(n.id, { vx: 0, vy: 0 });
+            continue;
+          }
+          const v = velRef.current.get(n.id);
+          const home = homeRef.current.get(n.id);
+          if (!v || !home) continue;
+          v.vx = (v.vx + (home.x - n.x) * 0.022) * 0.86;
+          v.vy = (v.vy + (home.y - n.y) * 0.022) * 0.86;
+          if (Math.abs(v.vx) > 0.02 || Math.abs(v.vy) > 0.02) {
+            n.x = Math.max(n.r + 12, Math.min(W - n.r - 12, n.x + v.vx));
+            n.y = Math.max(n.r + 12, Math.min(H - n.r - 12, n.y + v.vy));
+            anyNodeMoved = true;
+          }
+        }
+
+        return anyNodeMoved ? nextNodes : prevNodes;
+      });
+
+      if (frame % 2 === 0) {
+        setAmbient(ambs.map((a) => ({ ...a })));
+      }
+      raf = window.requestAnimationFrame(step);
+    };
+
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -769,6 +900,35 @@ export function ChainMap({
 
           {/* Directional IBC cluster edges & Bubbles wrapped in interactive pan/zoom transform */}
           <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+          {/* Floating non-token 3D ambient bubbles that collide & push token bubbles */}
+          <g pointerEvents="none">
+            {ambient.map((ab) => {
+              const pal = PALETTE[ab.palIdx];
+              return (
+                <g key={`amb-${ab.id}`}>
+                  <circle
+                    cx={ab.x}
+                    cy={ab.y}
+                    r={ab.r}
+                    fill={`url(#bm-orb-${ab.palIdx})`}
+                    fillOpacity="0.45"
+                    stroke={pal.rim}
+                    strokeWidth="0.9"
+                    strokeOpacity="0.45"
+                  />
+                  <ellipse
+                    cx={ab.x - ab.r * 0.28}
+                    cy={ab.y - ab.r * 0.32}
+                    rx={ab.r * 0.36}
+                    ry={ab.r * 0.16}
+                    fill="#ffffff"
+                    fillOpacity="0.28"
+                    transform={`rotate(-25 ${ab.x - ab.r * 0.28} ${ab.y - ab.r * 0.32})`}
+                  />
+                </g>
+              );
+            })}
+          </g>
           {(() => {
             const pairCounts = new Map<string, number>();
             for (const l of graph.links) {
