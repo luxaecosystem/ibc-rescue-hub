@@ -456,6 +456,7 @@ export function App() {
       {bootError && <p className="error bm-loading">{bootError}</p>}
       {!loading && tab === "terminal" && (
         <main className="bm-sim-wrap">
+          <p className="note bm-note-inline" style={{ margin: "0 0 12px" }}>{t(lang, "terminalNote")}</p>
           <WebTerminal
             lang={lang}
             chains={chains}

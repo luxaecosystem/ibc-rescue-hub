@@ -146,6 +146,7 @@ const dict = {
     retryPoll: "Ricontrolla l’arrivo",
     modeNote: "Modalità sola lettura: analizza qualsiasi indirizzo, traccia i voucher IBC e genera i comandi CLI senza mai chiedere firme o transazioni al wallet.",
     diagnoseNote: "Modalità Diagnosi & Recupero: scansiona il wallet connesso o un indirizzo sulle chain Cosmos, verifica i canali IBC attivi e ti permette di firmare il recupero.",
+    terminalNote: "Terminale CLI Interattivo: esegui scansioni IBC dal vivo, risolvi percorsi denom, verifica canali/tx ed esporta report JSON o CSV in modalità Browser o Server isolato — le chiavi restano sempre nel wallet.",
   },
   en: {
     tagline: "An unreadable IBC voucher still has a way home. This page rebuilds it in the browser: no custody, no server.",
@@ -292,6 +293,7 @@ const dict = {
     retryPoll: "Check arrival again",
     modeNote: "Read-only audit mode: inspects any address, traces IBC vouchers, and generates CLI commands without requesting wallet signatures or transactions.",
     diagnoseNote: "Diagnose & Unwind mode: scans your connected wallet or address across Cosmos chains, checks live IBC channels, and lets you sign unwind transfers directly.",
+    terminalNote: "Interactive CLI Terminal: run live IBC scans, trace denom paths, inspect channels/txs, and export JSON or CSV reports in Browser or isolated Server mode — keys never leave your wallet.",
   },
 } as const;
 
