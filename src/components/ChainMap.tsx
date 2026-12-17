@@ -986,7 +986,7 @@ export function ChainMap({
           </button>
           <button
             type="button"
-            className={filterMode === "selected" ? "on" : ""}
+            className={`${filterMode === "selected" ? "on" : ""} ${selected.length > 0 ? "pulse-green" : ""}`.trim()}
             onClick={() => setFilterMode("selected")}
           >
             {lang === "it" ? "Selezionate" : "Selected"} ({selected.length})

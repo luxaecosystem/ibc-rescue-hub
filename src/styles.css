@@ -884,6 +884,27 @@ dialog h2 { margin: 0; font-size: 32px; }
   border-color: rgba(168, 85, 247, 0.5);
   color: #ffffff;
 }
+@keyframes bm-pulse-green {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65), 0 0 10px rgba(34, 197, 94, 0.35);
+    border-color: #22c55e;
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22), 0 0 18px rgba(74, 222, 128, 0.75);
+    border-color: #4ade80;
+  }
+}
+.bm-sidebar-filters button.pulse-green {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: #22c55e;
+  color: #86efac;
+  font-weight: 600;
+  animation: bm-pulse-green 1.8s ease-in-out infinite;
+}
+.bm-sidebar-filters button.pulse-green.on {
+  background: rgba(34, 197, 94, 0.26);
+  color: #ffffff;
+}
 .bm-chain-list {
   list-style: none;
   margin: 0;
