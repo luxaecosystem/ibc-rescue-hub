@@ -388,7 +388,7 @@ export function App() {
               Terminal
             </button>
           </nav>
-          {scans.length > 0 && tab !== "terminal" ? (
+          {scans.length > 0 && tab !== "terminal" && (
             <>
               <button
                 type="button"
@@ -426,10 +426,6 @@ export function App() {
                 {lang === "it" ? "Tutte" : "All"} ({selected.length})
               </button>
             </>
-          ) : (
-            <span className="bm-step-pill">
-              <b>{selected.length}</b> {lang === "it" ? "chain attive" : "active chains"}
-            </span>
           )}
         </div>
         <span className="bm-subbar-hint">
