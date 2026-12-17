@@ -3,6 +3,7 @@ import type { Lang } from "../i18n";
 import { t } from "../i18n";
 import { formatUnits } from "../lib/format";
 import type { Chain, ChainScan, ChainSummary } from "../types";
+import { ChainPriceChart } from "./ChainPriceChart";
 import { CopyButton } from "./CopyButton";
 
 type GNode = {
@@ -529,6 +530,7 @@ export function ChainMap({
                 </div>
               </header>
 
+              <ChainPriceChart chainName={modalNode.chainName} symbol={modalChain?.symbol || modalNode.label} />
               <div className="bm-modal-grid">
                 <div className="bm-modal-col">
                   <div className="bm-modal-kpis">

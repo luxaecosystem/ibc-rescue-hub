@@ -1288,6 +1288,59 @@ dialog h2 { margin: 0; font-size: 32px; }
   text-overflow: ellipsis;
   max-width: 220px;
 }
+.bm-chart-box {
+  margin-top: 12px;
+  border-radius: 12px;
+  background: rgba(7, 9, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+}
+.bm-chart-loading {
+  font-size: 12px;
+  color: #94a3b8;
+  padding: 18px 0;
+  text-align: center;
+}
+.bm-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bm-chart-tf {
+  display: flex;
+  gap: 4px;
+}
+.bm-chart-tf button {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+}
+.bm-chart-tf button.on {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #86efac;
+}
+.bm-chart-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+.bm-chart-price b.up { color: #4ade80; }
+.bm-chart-price b.down { color: #f87171; }
+.bm-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 @media (max-width: 720px) {
   .bm-modal-grid {
     grid-template-columns: 1fr;
