@@ -333,19 +333,7 @@ export function ChainMap({
       if (e.key === "Escape") setModalId(null);
     };
     window.addEventListener("keydown", onKey);
-    const PAGE_SIZE = 9;
-  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
-  const safeChainPage = Math.min(chainPage, totalChainPages);
-  const pagedRows = useMemo(
-    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
-    [unifiedRows, safeChainPage],
-  );
-
-  useEffect(() => {
-    setChainPage(1);
-  }, [query, filterMode]);
-
-  return () => window.removeEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   function fitAll() {
