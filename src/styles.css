@@ -483,13 +483,12 @@ dialog h2 { margin: 0; font-size: 32px; }
   flex: none;
 }
 .bm-mark {
-  width: 82px;
-  height: 82px;
+  width: 78px;
+  height: 78px;
   object-fit: contain;
   position: relative;
   z-index: 40;
-  margin-top: -2px;
-  margin-bottom: -28px;
+  margin: 2px 0 -18px 22px;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65));
 }
 .bm-tabs {
