@@ -883,9 +883,13 @@ export function ChainMap({
               type="button"
               className="bm-select-all-btn"
               onClick={onSelectDefaults}
-              title={lang === "it" ? "Attiva tutte le chain principali" : "Enable all loaded chains"}
+              title={moreChains.length > 0
+                ? (lang === "it" ? "Carica e attiva tutte le chain" : "Load and select all chains")
+                : (lang === "it" ? "Ripristina chain predefinite" : "Reset to default chains")}
             >
-              {lang === "it" ? "Attiva tutte" : "Select all"}
+              {moreChains.length === 0 && selected.length >= chains.length
+                ? (lang === "it" ? "Predefinite" : "Defaults")
+                : (lang === "it" ? "Attiva tutte" : "Select all")}
             </button>
             <span className="bm-sidebar-count">{unifiedRows.length}</span>
           </div>
