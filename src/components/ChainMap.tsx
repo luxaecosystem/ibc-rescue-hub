@@ -3,7 +3,7 @@ import type { Lang } from "../i18n";
 import { t } from "../i18n";
 import { formatUnits } from "../lib/format";
 import type { Chain, ChainScan, ChainSummary } from "../types";
-import { ChainPriceChart } from "./ChainPriceChart";
+import { CG_IDS, ChainPriceChart } from "./ChainPriceChart";
 import { CopyButton } from "./CopyButton";
 
 type GNode = {
@@ -376,6 +376,7 @@ export function ChainMap({
   const homeRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const velRef = useRef<Map<string, { vx: number; vy: number }>>(new Map());
   const [hover, setHover] = useState<string | null>(null);
+  const [priceChanges, setPriceChanges] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<string | null>(null);
   const [modalId, setModalId] = useState<string | null>(null);
   const [broken, setBroken] = useState<Record<string, boolean>>({});
@@ -565,6 +566,37 @@ export function ChainMap({
 
     raf = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    let dead = false;
+    const ids = [...new Set(Object.values(CG_IDS))].join(",");
+    const loadPrices = async () => {
+      try {
+        const res = await fetch(
+          `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,
+        );
+        if (!res.ok) return;
+        const json = (await res.json()) as Record<string, { usd_24h_change?: number }>;
+        if (dead) return;
+        const next: Record<string, number> = {};
+        for (const [chainKey, cgId] of Object.entries(CG_IDS)) {
+          const chg = json[cgId]?.usd_24h_change;
+          if (typeof chg === "number" && Number.isFinite(chg)) {
+            next[chainKey] = chg;
+          }
+        }
+        setPriceChanges(next);
+      } catch {
+        /* ignore rate-limit or network errors */
+      }
+    };
+    void loadPrices();
+    const iv = window.setInterval(() => void loadPrices(), 120_000);
+    return () => {
+      dead = true;
+      window.clearInterval(iv);
+    };
   }, []);
 
   useEffect(() => {
@@ -1153,6 +1185,27 @@ export function ChainMap({
                   strokeWidth={isActive ? 2.8 : 1.4}
                   strokeOpacity={isActive ? 1 : 0.85}
                 />
+                {(() => {
+                  const chg = priceChanges[node.chainName];
+                  if (typeof chg !== "number") return null;
+                  const up = chg >= 0;
+                  const arrowColor = up ? "#22c55e" : "#ef4444";
+                  const ay = node.y - node.r - 7;
+                  const arrowPts = up
+                    ? `${node.x - 5},${ay + 4} ${node.x + 5},${ay + 4} ${node.x},${ay - 4}`
+                    : `${node.x - 5},${ay - 4} ${node.x + 5},${ay - 4} ${node.x},${ay + 4}`;
+                  return (
+                    <g pointerEvents="none">
+                      <polygon
+                        points={arrowPts}
+                        fill={arrowColor}
+                        stroke="#05060f"
+                        strokeWidth="1"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                  );
+                })()}
                 {isActive && (
                   <g transform={`translate(${Math.min(W - 154, node.x + node.r + 12)}, ${Math.max(24, node.y - 18)})`} pointerEvents="none">
                     <rect

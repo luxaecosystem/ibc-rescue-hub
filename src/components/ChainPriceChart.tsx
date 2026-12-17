@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const CG_IDS: Record<string, string> = {
+export const CG_IDS: Record<string, string> = {
   cosmoshub: "cosmos",
   osmosis: "osmosis",
   celestia: "celestia",
