@@ -157,15 +157,9 @@ class TerminalHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
 
         if parsed.path == "/api/health":
-            usage = shutil.disk_usage(WORK_DIR)
-            cache_files = len(list(CACHE_DIR.glob("*.json"))) if CACHE_DIR.exists() else 0
             payload = json.dumps({
                 "ok": True,
                 "service": "luxa-ibc-terminal",
-                "uptimeSec": int(time.time() - START_TIME),
-                "diskFreeGB": round(usage.free / (1024**3), 2),
-                "diskTotalGB": round(usage.total / (1024**3), 2),
-                "cacheEntries": cache_files,
             }).encode("utf-8")
             self.send_response(200)
             self._cors_headers()
@@ -270,17 +264,10 @@ class TerminalHandler(BaseHTTPRequestHandler):
             return True
 
         if cmd == "status":
-            usage = shutil.disk_usage(WORK_DIR)
-            up = int(time.time() - START_TIME)
             cache_files = len(list(CACHE_DIR.glob("*.json"))) if CACHE_DIR.exists() else 0
-            emit(self.wfile, "live", "┌─ Sandbox Status (/mnt/experiments)")
-            emit(self.wfile, "ok", f"├─ python: {sys.version.split()[0]} (no-shell allowlist + rate-limit)")
-            emit(self.wfile, "ok", f"├─ uptime: {up}s · cache: {cache_files} entries")
-            emit(
-                self.wfile,
-                "tree",
-                f"└─ disk: {usage.used / (1024**3):.2f} GB used / {usage.total / (1024**3):.2f} GB total",
-            )
+            emit(self.wfile, "live", "┌─ LUXA IBC Terminal Status")
+            emit(self.wfile, "ok", "├─ state: ONLINE (no-shell allowlist + rate-limit)")
+            emit(self.wfile, "tree", f"└─ cache: {cache_files} entries")
             return True
 
         if cmd == "hash":
