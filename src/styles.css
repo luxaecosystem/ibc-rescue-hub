@@ -971,6 +971,41 @@ dialog h2 { margin: 0; font-size: 32px; }
   font-size: 11px;
   color: #94a3b8;
 }
+.bm-sidebar-pager {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+}
+.bm-sidebar-pager button {
+  width: 34px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.bm-sidebar-pager button:hover:not(:disabled) {
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(34, 211, 238, 0.14);
+}
+.bm-sidebar-pager button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.bm-sidebar-pager span {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #94a3b8;
+}
 .bm-floating-dock {
   position: absolute;
   bottom: 14px;
