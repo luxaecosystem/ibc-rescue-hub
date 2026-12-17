@@ -94,7 +94,9 @@ export function WebTerminal({
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const [running, setRunning] = useState(false);
+  const [execMode, setExecMode] = useState<"browser" | "server">("browser");
   const [lastScans, setLastScans] = useState<ChainScan[]>(scans);
+  const serverApi = (import.meta.env.VITE_TERMINAL_API as string | undefined) || "https://cli.luxaecosystem.xyz";
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -179,6 +181,58 @@ export function WebTerminal({
     }
 
     pushCmd(trimmed, true);
+
+    if (execMode === "server") {
+      setRunning(true);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        const res = await fetch(`${serverApi}/api/exec`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command: trimmed }),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) {
+          pushLine(`Server error: HTTP ${res.status}`, "bad");
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const rows = buffer.split("\n");
+          buffer = rows.pop() ?? "";
+          for (const row of rows) {
+            if (!row.trim()) continue;
+            try {
+              const ev = JSON.parse(row) as { tone?: LineTone; text?: string; done?: boolean };
+              if (ev.text !== undefined) {
+                pushLine(ev.text, ev.tone ?? "dim");
+              }
+            } catch {
+              pushLine(row, "dim");
+            }
+          }
+        }
+      } catch (err) {
+        if (controller.signal.aborted) {
+          pushLine("└─ Command aborted.", "bad");
+        } else {
+          pushLine(
+            `└─ Server offline (${serverApi}). Switch to Browser mode or start ibc-terminal.service.`,
+            "bad",
+          );
+        }
+      } finally {
+        setRunning(false);
+        abortRef.current = null;
+      }
+      return;
+    }
 
     if (cmd === "help" || cmd === "?") {
       pushLines([
@@ -502,8 +556,26 @@ export function WebTerminal({
           <span className="bm-mac-dot bm-mac-yellow" />
           <span className="bm-mac-dot bm-mac-green" />
         </div>
-        <div className="bm-mac-title">Terminal — luxa@rescue-hub</div>
+        <div className="bm-mac-title">
+          Terminal — luxa@rescue-hub ({execMode === "server" ? "Server" : "Browser"})
+        </div>
         <div className="bm-webterm-chips">
+          <button
+            type="button"
+            className={`bm-webterm-chip ${execMode === "browser" ? "on" : ""}`}
+            disabled={running}
+            onClick={() => setExecMode("browser")}
+          >
+            Browser
+          </button>
+          <button
+            type="button"
+            className={`bm-webterm-chip ${execMode === "server" ? "on" : ""}`}
+            disabled={running}
+            onClick={() => setExecMode("server")}
+          >
+            Server
+          </button>
           <button type="button" className="bm-webterm-chip" onClick={() => void runCommand("help")}>
             help
           </button>

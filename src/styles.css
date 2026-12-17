@@ -1670,6 +1670,12 @@ dialog h2 { margin: 0; font-size: 32px; }
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.bm-webterm-chip.on {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+
 .bm-webterm-chip:hover:not(:disabled) {
   background: rgba(34, 211, 238, 0.18);
   border-color: rgba(34, 211, 238, 0.5);
