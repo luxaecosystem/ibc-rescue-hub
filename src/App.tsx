@@ -387,7 +387,24 @@ export function App() {
           onToggle={(name) => setSelected((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]))}
           onSelectDefaults={() => {
             const loadedNames = chains.map((c) => c.name);
-            setSelected([...new Set([...DEFAULT_CHAIN_NAMES.filter((n) => loadedNames.includes(n)), ...loadedNames])]);
+            const extraNames = moreChains.map((m) => m.name).filter((n) => !loadedNames.includes(n));
+            if (extraNames.length === 0 && selected.length >= loadedNames.length) {
+              setSelected(DEFAULT_CHAIN_NAMES.filter((n) => loadedNames.includes(n)));
+              return;
+            }
+            setSelected([...new Set([...selected, ...loadedNames, ...extraNames])]);
+            if (extraNames.length > 0) {
+              void loadChains(extraNames)
+                .then((res) => {
+                  if (res.chains.length > 0) {
+                    setChains((prev) => {
+                      const have = new Set(prev.map((c) => c.name));
+                      return [...prev, ...res.chains.filter((c) => !have.has(c.name))];
+                    });
+                  }
+                })
+                .catch((err) => setFormError(err instanceof Error ? err.message : String(err)));
+            }
           }}
           onAdd={(name) => {
             void loadChain(name)
