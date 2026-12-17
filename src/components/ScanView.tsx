@@ -306,7 +306,7 @@ export function ScanView({
 
   return (
     <section className="bm-workspace">
-      {readOnly && <p className="note bm-note-inline">{t(lang, "modeNote")}</p>}
+      <p className="note bm-note-inline">{readOnly ? t(lang, "modeNote") : t(lang, "diagnoseNote")}</p>
       {chainErrors.length > 0 && (
         <p className="error bm-inline-msg">
           {t(lang, "chainFailed")}: {chainErrors.map((item) => `${item.name} (${item.error})`).join(" · ")}

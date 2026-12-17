@@ -145,6 +145,7 @@ const dict = {
     cancel: "Annulla",
     retryPoll: "Ricontrolla l’arrivo",
     modeNote: "Modalità sola lettura: analizza qualsiasi indirizzo, traccia i voucher IBC e genera i comandi CLI senza mai chiedere firme o transazioni al wallet.",
+    diagnoseNote: "Modalità Diagnosi & Recupero: scansiona il wallet connesso o un indirizzo sulle chain Cosmos, verifica i canali IBC attivi e ti permette di firmare il recupero.",
   },
   en: {
     tagline: "An unreadable IBC voucher still has a way home. This page rebuilds it in the browser: no custody, no server.",
@@ -290,6 +291,7 @@ const dict = {
     cancel: "Cancel",
     retryPoll: "Check arrival again",
     modeNote: "Read-only audit mode: inspects any address, traces IBC vouchers, and generates CLI commands without requesting wallet signatures or transactions.",
+    diagnoseNote: "Diagnose & Unwind mode: scans your connected wallet or address across Cosmos chains, checks live IBC channels, and lets you sign unwind transfers directly.",
   },
 } as const;
 
