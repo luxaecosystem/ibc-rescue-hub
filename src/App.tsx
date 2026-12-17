@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScanView } from "./components/ScanView";
 import { Simulator } from "./components/Simulator";
+import { WebTerminal } from "./components/WebTerminal";
 import type { Lang } from "./i18n";
 import { t } from "./i18n";
 import { addressPrefix, convertAddress, isBech32 } from "./lib/bech32";
@@ -52,7 +53,7 @@ export function App() {
     localStorage.setItem(LANG_CHOSEN_KEY, "1");
     setLang(next);
   }
-  const [tab, setTab] = useState<"diagnose" | "simulate" | "read">("diagnose");
+  const [tab, setTab] = useState<"diagnose" | "simulate" | "read" | "terminal">("diagnose");
   const [index, setIndex] = useState<ChainSummary[]>([]);
   const [selected, setSelected] = useState<string[]>(savedChains);
   const [chains, setChains] = useState<Chain[]>([]);
@@ -297,10 +298,13 @@ export function App() {
             <button type="button" className={tab === "read" ? "on" : ""} onClick={() => setTab("read")}>
               {t(lang, "tabRead")}
             </button>
+            <button type="button" className={tab === "terminal" ? "on" : ""} onClick={() => setTab("terminal")}>
+              Terminal
+            </button>
           </nav>
         </div>
 
-        {tab !== "simulate" ? (
+        {tab !== "simulate" && tab !== "terminal" ? (
           <form
             className="bm-searchbar"
             onSubmit={(e) => {
@@ -368,7 +372,25 @@ export function App() {
           <Simulator lang={lang} index={index} osmosis={osmosis} luxa={luxa} />
         </main>
       )}
-      {!loading && tab !== "simulate" && (
+      {!loading && tab === "terminal" && (
+        <main className="bm-sim-wrap">
+          <WebTerminal
+            lang={lang}
+            chains={chains}
+            selected={new Set(selected)}
+            index={index}
+            address={address}
+            scans={scans}
+            osmosis={osmosis}
+            luxa={luxa}
+            onScanComplete={(results, scannedAddr) => {
+              setScans(results);
+              setAddress(scannedAddr);
+            }}
+          />
+        </main>
+      )}
+      {!loading && tab !== "simulate" && tab !== "terminal" && (
         <ScanView
           lang={lang}
           readOnly={tab === "read"}
