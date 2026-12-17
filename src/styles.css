@@ -464,9 +464,9 @@ dialog h2 { margin: 0; font-size: 32px; }
   background: #05060f;
 }
 .bm-topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 560px) 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   padding: 10px 18px;
   background: rgba(10, 12, 24, 0.92);
@@ -475,6 +475,22 @@ dialog h2 { margin: 0; font-size: 32px; }
   position: sticky;
   top: 0;
   z-index: 30;
+}
+.bm-topbar .bm-searchbar,
+.bm-topbar .bm-topbar-title {
+  width: 100%;
+  justify-self: center;
+  text-align: center;
+}
+.bm-topbar .bm-top-actions {
+  justify-self: end;
+}
+@media (max-width: 960px) {
+  .bm-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
 }
 .bm-brand {
   display: flex;
