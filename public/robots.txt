@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rescue.luxaecosystem.xyz/sitemap-index.xml
