@@ -483,9 +483,14 @@ dialog h2 { margin: 0; font-size: 32px; }
   flex: none;
 }
 .bm-mark {
-  width: 56px;
-  height: 56px;
+  width: 82px;
+  height: 82px;
   object-fit: contain;
+  position: relative;
+  z-index: 40;
+  margin-top: -2px;
+  margin-bottom: -28px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65));
 }
 .bm-tabs {
   display: flex;
@@ -574,7 +579,7 @@ dialog h2 { margin: 0; font-size: 32px; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 18px;
+  padding: 8px 18px 8px 116px;
   background: rgba(10, 12, 24, 0.65);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 12px;
