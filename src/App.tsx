@@ -419,7 +419,49 @@ export function App() {
         />
       )}
       <footer className="bm-footer">
-        {t(lang, "footer")} · v{APP_VERSION}
+        <div className="bm-footer-top">
+          <div className="bm-footer-brand">
+            <img src="/luxa-ecosystem-logo.png" alt="LUXA Ecosystem" className="bm-footer-logo" />
+            <p className="bm-footer-desc">
+              {lang === "it"
+                ? "Client-side IBC Rescue Hub per l'ecosistema Cosmos: zero custodia, nessun server, firma diretta dal tuo wallet."
+                : "Client-side IBC Rescue Hub for the Cosmos ecosystem — non-custodial, zero server, direct wallet signing."}
+            </p>
+            <div className="bm-footer-pill">
+              <i />
+              <span>{lang === "it" ? "Non-custodial · Verifica sempre canali e indirizzi." : "Non-custodial · Always verify channels & addresses."}</span>
+            </div>
+          </div>
+
+          <div className="bm-footer-cols">
+            <div className="bm-footer-col">
+              <span className="bm-footer-heading">CONTACT</span>
+              <div className="bm-footer-links">
+                <a href="mailto:contact@luxaecosystem.xyz" className="bm-footer-btn">E-Mail</a>
+                <a href="https://x.com/luxaecosystem" target="_blank" rel="noreferrer" className="bm-footer-btn">X</a>
+                <a href="https://t.me/LuxaTokenCommunity" target="_blank" rel="noreferrer" className="bm-footer-btn">Telegram</a>
+              </div>
+            </div>
+            <div className="bm-footer-col">
+              <span className="bm-footer-heading">ECOSYSTEM</span>
+              <div className="bm-footer-links">
+                <a href="https://luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">Website</a>
+                <a href="https://explorer.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">Explorer</a>
+                <a href="https://banking.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">LUXA Bank</a>
+              </div>
+            </div>
+            <div className="bm-footer-col">
+              <span className="bm-footer-heading">OPEN SOURCE</span>
+              <div className="bm-footer-links">
+                <a href="https://github.com/luxaecosystem/ibc-rescue-hub" target="_blank" rel="noreferrer" className="bm-footer-btn accent">GitHub Repo</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bm-footer-bottom">
+          <span>© 2026 LUXA Ecosystem · {t(lang, "footer")} · v{APP_VERSION}</span>
+        </div>
       </footer>
       <dialog
         ref={dialogRef}

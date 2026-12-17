@@ -458,8 +458,7 @@ dialog h2 { margin: 0; font-size: 32px; }
 /* --- Unified Bubblemaps-style 3D Workspace --- */
 .bm-shell {
   width: 100%;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: #05060f;
@@ -631,10 +630,10 @@ dialog h2 { margin: 0; font-size: 32px; }
 }
 .bm-board {
   flex: 1;
-  min-height: 0;
+  min-height: calc(100vh - 102px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;
-  height: 100%;
+  height: calc(100vh - 102px);
   position: relative;
 }
 .bm-stage {
@@ -1348,12 +1347,106 @@ dialog h2 { margin: 0; font-size: 32px; }
 }
 .bm-footer {
   margin: 0;
-  padding: 5px 18px;
-  background: #05060f;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  color: #64748b;
-  font-size: 11px;
+  padding: 28px 28px 18px;
+  background: #070811;
+  border-top: 1px solid rgba(139, 92, 246, 0.22);
+  color: #94a3b8;
+  font-size: 12.5px;
   flex: none;
+}
+.bm-footer-top {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.bm-footer-brand {
+  max-width: 420px;
+}
+.bm-footer-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.bm-footer-desc {
+  margin: 10px 0 12px;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bm-footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+  font-size: 12px;
+}
+.bm-footer-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  display: inline-block;
+}
+.bm-footer-cols {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.bm-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bm-footer-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+.bm-footer-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bm-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.bm-footer-btn:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(34, 211, 238, 0.12);
+  color: #ffffff;
+}
+.bm-footer-btn.accent {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+}
+.bm-footer-bottom {
+  max-width: 1360px;
+  margin: 20px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
 }
 .bm-dock-tabs button {
   padding: 7px 14px;
