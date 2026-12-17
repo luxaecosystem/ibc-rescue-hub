@@ -1,6 +1,7 @@
 import type { Chain } from "../types";
 
 const TIMEOUT_MS = 8_000;
+const RPC_PROXY = (import.meta.env.VITE_TERMINAL_API as string | undefined) || "https://cli.luxaecosystem.xyz";
 
 export class RestError extends Error {
   constructor(message: string) {
@@ -73,6 +74,17 @@ export async function restGetFirst(chain: Chain, paths: string[], signal?: Abort
     }
     if (notFound && statusOf(last) === 404) throw last;
   }
+  // Anti-CORS fallback via isolated LUXA server proxy
+  for (const suffix of suffixes) {
+    try {
+      return await fetchJson(`${trimBase(RPC_PROXY)}/api/rpc/${chain.name}${suffix}`, signal);
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      const status = statusOf(err);
+      last = err;
+      if (status === 404 || status === 400) throw err;
+    }
+  }
   throw last instanceof Error ? last : new RestError(`Nessun endpoint REST per ${chain.prettyName}`);
 }
 
@@ -88,6 +100,13 @@ export async function restGet(chain: Chain, path: string, signal?: AbortSignal):
       if (status === 404 || status === 400) throw err;
       last = err;
     }
+  }
+  // Anti-CORS fallback via isolated LUXA server proxy
+  try {
+    return await fetchJson(`${trimBase(RPC_PROXY)}/api/rpc/${chain.name}${suffix}`, signal);
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    last = err;
   }
   throw last instanceof Error ? last : new RestError(`Nessun endpoint REST per ${chain.prettyName}`);
 }

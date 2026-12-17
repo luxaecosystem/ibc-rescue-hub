@@ -28,7 +28,7 @@ if ! grep -q "$IMG_PATH" /etc/fstab; then
   echo "$IMG_PATH $MOUNT_DIR ext4 loop,nofail 0 0" | sudo tee -a /etc/fstab >/dev/null
 fi
 
-sudo mkdir -p "$APP_DIR/scripts" "$APP_DIR/server"
+sudo mkdir -p "$APP_DIR/scripts" "$APP_DIR/server" "$APP_DIR/cache"
 sudo chown -R "$SERVICE_USER:$SERVICE_USER" "$MOUNT_DIR"
 sudo chmod 750 "$MOUNT_DIR"
 
@@ -48,10 +48,11 @@ RestartSec=5
 Environment=IBC_TERM_HOST=127.0.0.1
 Environment=IBC_TERM_PORT=8787
 
-# Hard isolation from /home/luxa and validator keys
+# Hard isolation from /home/luxa and validator keys + immutable code dirs
 ProtectHome=yes
 ProtectSystem=strict
-ReadWritePaths=$APP_DIR
+ReadOnlyPaths=$APP_DIR/server $APP_DIR/scripts
+ReadWritePaths=$APP_DIR/cache
 NoNewPrivileges=yes
 PrivateTmp=yes
 MemoryMax=512M
