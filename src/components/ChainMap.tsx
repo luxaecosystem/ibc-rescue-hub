@@ -151,8 +151,29 @@ function build(activeChains: Chain[], allChains: Chain[], scans: ChainScan[], in
     degree.set(link.a, (degree.get(link.a) ?? 0) + 1);
     degree.set(link.b, (degree.get(link.b) ?? 0) + 1);
   }
+  const CORE_HUB_RADIUS: Record<string, number> = {
+    cosmoshub: 52,
+    osmosis: 50,
+    luxa: 48,
+    celestia: 44,
+    noble: 42,
+    neutron: 40,
+    injective: 40,
+    stride: 36,
+    akash: 35,
+    kava: 35,
+    dydx: 35,
+    axelar: 34,
+    sei: 34,
+    secretnetwork: 33,
+    babylon: 33,
+    juno: 31,
+    kujira: 31,
+  };
+
   for (const node of chainNodes) {
-    node.r = 26 + Math.min(26, (degree.get(node.id) ?? 0) * 5 + node.ibcCount * 4);
+    const baseR = CORE_HUB_RADIUS[node.id] ?? 26;
+    node.r = baseR + Math.min(20, (degree.get(node.id) ?? 0) * 5 + node.ibcCount * 4);
   }
   return { nodes: [...chainNodes, ...tokenNodes], links: [...links.values()] };
 }
@@ -171,19 +192,24 @@ function place(nodes: GNode[], links: GLink[]): GNode[] {
   const placed = [...chains, ...tokens].map((node) => ({ ...node, x: W / 2, y: H / 2, vx: 0, vy: 0 }));
   const placedChains = placed.filter((n) => n.kind === "chain");
 
-  const connectedIds = new Set<string>();
-  for (const l of links) {
-    if (l.kind === "hop") {
-      connectedIds.add(l.a);
-      connectedIds.add(l.b);
-    }
-  }
-  const hubChains = placedChains.filter((n) => connectedIds.has(n.id) || n.ibcCount > 0 || n.nativeCount > 0);
-  const outerChains = placedChains.filter((n) => !hubChains.includes(n));
+  const CENTER_ORDER = ["cosmoshub", "osmosis", "luxa", "celestia", "noble", "neutron", "injective"];
+  const centerHubs = placedChains
+    .filter((n) => CENTER_ORDER.includes(n.id))
+    .sort((a, b) => CENTER_ORDER.indexOf(a.id) - CENTER_ORDER.indexOf(b.id));
+  const midAndOuter = placedChains
+    .filter((n) => !CENTER_ORDER.includes(n.id))
+    .sort((a, b) => b.r - a.r);
 
-  if (hubChains.length > 0 && outerChains.length > 0) {
-    onRing(hubChains, Math.min(180, 75 + hubChains.length * 18), Math.min(140, 65 + hubChains.length * 14), -Math.PI / 2);
-    onRing(outerChains, 340, 225, -Math.PI / 2 + 0.25);
+  if (centerHubs.length > 0) {
+    // Primary core hub dead center, surrounding major Cosmos hubs in tight inner cluster
+    centerHubs[0].x = W / 2;
+    centerHubs[0].y = H / 2;
+    if (centerHubs.length > 1) {
+      onRing(centerHubs.slice(1), 132, 108, -Math.PI / 2);
+    }
+    const midCount = Math.min(9, midAndOuter.length);
+    onRing(midAndOuter.slice(0, midCount), 265, 195, -Math.PI / 2 + 0.22);
+    onRing(midAndOuter.slice(midCount), 395, 248, -Math.PI / 2 + 0.45);
   } else {
     const innerCount = placedChains.length > 10 ? 6 : placedChains.length;
     onRing(placedChains.slice(0, innerCount), placedChains.length > 10 ? 140 : 230, placedChains.length > 10 ? 110 : 175, -Math.PI / 2);
