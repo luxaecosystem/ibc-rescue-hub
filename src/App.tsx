@@ -66,6 +66,7 @@ export function App() {
   const [walletOpen, setWalletOpen] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
   const [connectingWallet, setConnectingWallet] = useState<WalletKind | null>(null);
+  const pendingUnlock = useRef<WalletKind | null>(null);
   const [address, setAddress] = useState("");
   const [scans, setScans] = useState<ChainScan[]>([]);
   const [progress, setProgress] = useState<string[]>([]);
@@ -138,6 +139,7 @@ export function App() {
     setConnectingWallet(kind);
     try {
       const next = await connectWallet(kind, chains.length ? chains : activeChains);
+      pendingUnlock.current = null;
       setSession(next);
       const preferred = next.addresses.luxa ?? next.addresses.cosmoshub ?? Object.values(next.addresses)[0] ?? "";
       if (preferred) setAddress(preferred);
@@ -145,18 +147,33 @@ export function App() {
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
       if (raw.toUpperCase().includes("VAULT_LOCKED")) {
+        pendingUnlock.current = kind;
         setWalletError(
           lang === "it"
-            ? "Spider Vault è bloccato: sbloccalo nell'estensione e clicca di nuovo Connetti."
-            : "Spider Vault is locked — unlock it in the extension popup and click Connect again.",
+            ? "Spider Vault è bloccato: inserisci il PIN nel popup, poi si connetterà automaticamente."
+            : "Spider Vault is locked — enter your PIN in the popup and it will connect automatically.",
         );
       } else {
+        pendingUnlock.current = null;
         setWalletError(raw);
       }
     } finally {
       setConnectingWallet(null);
     }
   }
+
+  useEffect(() => {
+    const onFocus = () => {
+      const kind = pendingUnlock.current;
+      if (!kind || !walletOpen) return;
+      pendingUnlock.current = null;
+      window.setTimeout(() => {
+        void chooseWallet(kind);
+      }, 300);
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  });
 
   async function sourceChainFor(value: string): Promise<Chain> {
     const prefix = addressPrefix(value);
