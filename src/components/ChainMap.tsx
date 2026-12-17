@@ -393,10 +393,12 @@ export function ChainMap({
     setNodes(graph.nodes);
     const homes = new Map<string, { x: number; y: number }>();
     const vels = new Map<string, { vx: number; vy: number }>();
-    for (const n of graph.nodes) {
+    graph.nodes.forEach((n, idx) => {
       homes.set(n.id, { x: n.x, y: n.y });
-      vels.set(n.id, { vx: 0, vy: 0 });
-    }
+      const ang = (idx * 2.39996 + 0.7) % (Math.PI * 2);
+      const spd = 0.45 + (idx % 4) * 0.14;
+      vels.set(n.id, { vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd });
+    });
     homeRef.current = homes;
     velRef.current = vels;
   }, [graph]);
@@ -407,27 +409,117 @@ export function ChainMap({
     const step = () => {
       frame++;
       const ambs = ambientRef.current;
-      let anyNodeMoved = false;
 
       setNodes((prevNodes) => {
         if (prevNodes.length === 0) return prevNodes;
         const nextNodes = prevNodes.map((n) => ({ ...n }));
 
+        // 1. Move real chain/token bubbles freely across the whole 3D arena
+        for (const n of nextNodes) {
+          if (drag.current === n.id) {
+            velRef.current.set(n.id, { vx: 0, vy: 0 });
+            continue;
+          }
+          const v = velRef.current.get(n.id) ?? { vx: 0.5, vy: 0.4 };
+          // Keep minimum gentle float speed & cap max ping-pong speed
+          const spd = Math.hypot(v.vx, v.vy);
+          if (spd < 0.32) {
+            const scale = 0.45 / (spd || 1);
+            v.vx *= scale;
+            v.vy *= scale;
+          } else if (spd > 2.4) {
+            v.vx *= 0.96;
+            v.vy *= 0.96;
+          }
+          n.x += v.vx;
+          n.y += v.vy;
+
+          // Bounce off arena walls
+          const pad = n.r + 16;
+          if (n.x < pad) {
+            n.x = pad;
+            v.vx = Math.abs(v.vx);
+          } else if (n.x > W - pad) {
+            n.x = W - pad;
+            v.vx = -Math.abs(v.vx);
+          }
+          if (n.y < pad) {
+            n.y = pad;
+            v.vy = Math.abs(v.vy);
+          } else if (n.y > H - pad) {
+            n.y = H - pad;
+            v.vy = -Math.abs(v.vy);
+          }
+          velRef.current.set(n.id, v);
+        }
+
+        // 2. Elastic mass-weighted ping-pong collisions BETWEEN token/chain bubbles
+        // Bigger/stronger tokens (larger r => mass = r^2) push smaller ones harder!
+        const restitution = 0.92;
+        for (let i = 0; i < nextNodes.length; i++) {
+          for (let j = i + 1; j < nextNodes.length; j++) {
+            const a = nextNodes[i];
+            const b = nextNodes[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const minDist = a.r + b.r + 5;
+            if (dist < minDist) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const ma = a.r * a.r;
+              const mb = b.r * b.r;
+              const invMa = drag.current === a.id ? 0 : 1 / ma;
+              const invMb = drag.current === b.id ? 0 : 1 / mb;
+              const invSum = invMa + invMb;
+              if (invSum === 0) continue;
+
+              const overlap = minDist - dist;
+              a.x -= nx * overlap * (invMa / invSum);
+              a.y -= ny * overlap * (invMa / invSum);
+              b.x += nx * overlap * (invMb / invSum);
+              b.y += ny * overlap * (invMb / invSum);
+
+              const va = velRef.current.get(a.id) ?? { vx: 0, vy: 0 };
+              const vb = velRef.current.get(b.id) ?? { vx: 0, vy: 0 };
+              const rvx = vb.vx - va.vx;
+              const rvy = vb.vy - va.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const jImp = (-(1 + restitution) * velAlongNormal) / invSum;
+                const ix = jImp * nx;
+                const iy = jImp * ny;
+                if (drag.current !== a.id) {
+                  va.vx -= ix * invMa;
+                  va.vy -= iy * invMa;
+                  velRef.current.set(a.id, va);
+                }
+                if (drag.current !== b.id) {
+                  vb.vx += ix * invMb;
+                  vb.vy += iy * invMb;
+                  velRef.current.set(b.id, vb);
+                }
+              }
+            }
+          }
+        }
+
+        // 3. Ambient non-token 3D bubbles colliding with token/chain bubbles (ping-pong)
         for (const a of ambs) {
           a.x += a.vx;
           a.y += a.vy;
-          if (a.x - a.r < 18) {
-            a.x = 18 + a.r;
+          if (a.x - a.r < 14) {
+            a.x = 14 + a.r;
             a.vx = Math.abs(a.vx);
-          } else if (a.x + a.r > W - 18) {
-            a.x = W - 18 - a.r;
+          } else if (a.x + a.r > W - 14) {
+            a.x = W - 14 - a.r;
             a.vx = -Math.abs(a.vx);
           }
-          if (a.y - a.r < 18) {
-            a.y = 18 + a.r;
+          if (a.y - a.r < 14) {
+            a.y = 14 + a.r;
             a.vy = Math.abs(a.vy);
-          } else if (a.y + a.r > H - 18) {
-            a.y = H - 18 - a.r;
+          } else if (a.y + a.r > H - 14) {
+            a.y = H - 14 - a.r;
             a.vy = -Math.abs(a.vy);
           }
 
@@ -440,44 +532,29 @@ export function ChainMap({
               const nx = dx / dist;
               const ny = dy / dist;
               const overlap = minDist - dist;
-              a.x -= nx * overlap * 0.75;
-              a.y -= ny * overlap * 0.75;
-              // Reflect ambient bubble off the node
-              const dot = a.vx * nx + a.vy * ny;
-              if (dot > 0) {
-                a.vx -= 2 * dot * nx;
-                a.vy -= 2 * dot * ny;
-              }
-              // Push the token/chain node with a gentle collision impulse
-              if (drag.current !== n.id) {
-                const v = velRef.current.get(n.id) ?? { vx: 0, vy: 0 };
-                v.vx += nx * 1.85;
-                v.vy += ny * 1.85;
-                velRef.current.set(n.id, v);
+              a.x -= nx * overlap * 0.7;
+              a.y -= ny * overlap * 0.7;
+              const ma = a.r * a.r;
+              const mn = n.r * n.r;
+              const invMa = 1 / ma;
+              const invMn = drag.current === n.id ? 0 : 1 / mn;
+              const vn = velRef.current.get(n.id) ?? { vx: 0, vy: 0 };
+              const velAlong = (vn.vx - a.vx) * nx + (vn.vy - a.vy) * ny;
+              if (velAlong < 0) {
+                const jImp = (-(1 + 0.92) * velAlong) / (invMa + invMn);
+                a.vx -= jImp * invMa * nx;
+                a.vy -= jImp * invMa * ny;
+                if (drag.current !== n.id) {
+                  vn.vx += jImp * invMn * nx;
+                  vn.vy += jImp * invMn * ny;
+                  velRef.current.set(n.id, vn);
+                }
               }
             }
           }
         }
 
-        for (const n of nextNodes) {
-          if (drag.current === n.id) {
-            homeRef.current.set(n.id, { x: n.x, y: n.y });
-            velRef.current.set(n.id, { vx: 0, vy: 0 });
-            continue;
-          }
-          const v = velRef.current.get(n.id);
-          const home = homeRef.current.get(n.id);
-          if (!v || !home) continue;
-          v.vx = (v.vx + (home.x - n.x) * 0.022) * 0.86;
-          v.vy = (v.vy + (home.y - n.y) * 0.022) * 0.86;
-          if (Math.abs(v.vx) > 0.02 || Math.abs(v.vy) > 0.02) {
-            n.x = Math.max(n.r + 12, Math.min(W - n.r - 12, n.x + v.vx));
-            n.y = Math.max(n.r + 12, Math.min(H - n.r - 12, n.y + v.vy));
-            anyNodeMoved = true;
-          }
-        }
-
-        return anyNodeMoved ? nextNodes : prevNodes;
+        return nextNodes;
       });
 
       if (frame % 2 === 0) {
