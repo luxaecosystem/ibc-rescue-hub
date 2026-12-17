@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Lang } from "../i18n";
 import { t } from "../i18n";
 import { convertAddress } from "../lib/bech32";
@@ -9,13 +9,6 @@ import type { Chain, ChainScan, ChainSummary, GasAlert, IbcHolding, UnwindJob, W
 import { ChainMap, type MapFilter } from "./ChainMap";
 import { CopyButton } from "./CopyButton";
 import { TokenCard } from "./TokenCard";
-
-function progressTone(line: string) {
-  if (line.includes(": error")) return "bad";
-  if (line.includes(": skipped")) return "dim";
-  if (line.includes(": done")) return "ok";
-  return "live";
-}
 
 export function ScanView({
   lang,
@@ -60,15 +53,8 @@ export function ScanView({
   onUnwind: (scan: ChainScan, holding: IbcHolding, amount: string) => void;
   onContinue: (job: UnwindJob) => void;
 }) {
-  const logRef = useRef<HTMLDivElement>(null);
   const [dockTab, setDockTab] = useState<"summary" | "ready" | "gas" | "stuck">("summary");
   const [dockOpen, setDockOpen] = useState(false);
-  const [termOpen, setTermOpen] = useState(false);
-
-  useEffect(() => {
-    const node = logRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
-  }, [progress, scanning]);
 
   const chainByName = (name: string) => chains.find((chain) => chain.name === name);
   const ibcScans = scans.filter((scan) => scan.ibc.length > 0);
@@ -83,10 +69,7 @@ export function ScanView({
   const gasChainNames = new Set(gasRows.map((row) => row.scan.chain.name));
 
   useEffect(() => {
-    if (scanning) {
-      setTermOpen(true);
-    } else if (scans.length > 0) {
-      setTermOpen(false);
+    if (!scanning && scans.length > 0) {
       if (readyRows.length > 0) {
         setDockTab("ready");
         setDockOpen(true);
@@ -122,52 +105,7 @@ export function ScanView({
 
   const hasDockData = jobs.length > 0 || showGroups || (scans.length > 0 && ibcScans.length === 0) || quiet.length > 0;
 
-  const terminalWidget = progress.length > 0 ? (
-    <div className={`bm-terminal-card ${termOpen ? "open" : ""}`}>
-      <div className="bm-term-head">
-        <span className="term-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="bm-term-label">
-          {lang === "it" ? "Terminale Scan" : "Scan Log"} ({progress.length})
-        </span>
-        <div className="bm-term-actions">
-          <CopyButton compact value={progress.join("\n")} lang={lang} />
-          <button
-            type="button"
-            className="bm-dock-toggle"
-            onClick={() => setTermOpen((v) => !v)}
-            aria-label={termOpen ? "Collapse terminal" : "Expand terminal"}
-          >
-            {termOpen ? "▴" : "▾"}
-          </button>
-        </div>
-      </div>
-      {termOpen && (
-        <div className="term-body bm-term-body" ref={logRef} aria-live="polite">
-          {progress.map((line) => (
-            <div key={line} className={progressTone(line)}>
-              <span className="prompt">$</span>
-              {line}
-            </div>
-          ))}
-          {scanning && (
-            <div className="caret" aria-hidden="true">
-              <span className="prompt">$</span>
-              <i />
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  ) : null;
-
-  const floatingDock = (hasDockData || terminalWidget) ? (
-    <>
-      {terminalWidget}
-      {hasDockData && (
+  const floatingDock = hasDockData ? (
     <div className={`bm-floating-dock ${dockOpen ? "open" : ""}`}>
       <div className="bm-dock-bar">
         <span className="term-dots" aria-hidden="true">
@@ -364,8 +302,6 @@ export function ScanView({
         </div>
       )}
     </div>
-      )}
-    </>
   ) : null;
 
   return (

@@ -425,6 +425,13 @@ export function App() {
               >
                 {lang === "it" ? "Tutte" : "All"} ({selected.length})
               </button>
+              <button
+                type="button"
+                className="bm-filter-pill"
+                onClick={() => setTab("terminal")}
+              >
+                {lang === "it" ? "Terminale" : "Terminal"} ↗
+              </button>
             </>
           ) : (
             <>
