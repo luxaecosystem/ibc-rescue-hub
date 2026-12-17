@@ -318,6 +318,7 @@ export function ChainMap({
   const [broken, setBroken] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "selected">("all");
+  const [chainPage, setChainPage] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const down = useRef<{ id: string; x: number; y: number } | null>(null);
@@ -332,7 +333,19 @@ export function ChainMap({
       if (e.key === "Escape") setModalId(null);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const PAGE_SIZE = 9;
+  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
+  const safeChainPage = Math.min(chainPage, totalChainPages);
+  const pagedRows = useMemo(
+    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
+    [unifiedRows, safeChainPage],
+  );
+
+  useEffect(() => {
+    setChainPage(1);
+  }, [query, filterMode]);
+
+  return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   function fitAll() {
@@ -491,6 +504,18 @@ export function ChainMap({
     });
   }, [chains, selected, moreChains, index, query, filterMode, nodeById, scanByName, graph.links]);
 
+  const PAGE_SIZE = 9;
+  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
+  const safeChainPage = Math.min(chainPage, totalChainPages);
+  const pagedRows = useMemo(
+    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
+    [unifiedRows, safeChainPage],
+  );
+
+  useEffect(() => {
+    setChainPage(1);
+  }, [query, filterMode]);
+
   return (
     <section className="bm-board" aria-label={t(lang, "mapTitle")}>
       {/* Full-canvas 3D Bubble Map + Slide-down Modal on Click */}
@@ -619,7 +644,19 @@ export function ChainMap({
                       {modalLinks.map((link) => {
                         const otherId = link.a === modalNode.id ? link.b : link.a;
                         const other = nodes.find((node) => node.id === otherId);
-                        return (
+                        const PAGE_SIZE = 9;
+  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
+  const safeChainPage = Math.min(chainPage, totalChainPages);
+  const pagedRows = useMemo(
+    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
+    [unifiedRows, safeChainPage],
+  );
+
+  useEffect(() => {
+    setChainPage(1);
+  }, [query, filterMode]);
+
+  return (
                           <li key={`${link.a}-${link.b}-${link.channel}`}>
                             <button
                               type="button"
@@ -778,7 +815,19 @@ export function ChainMap({
                   ? "url(#bm-arrow-return)"
                   : "url(#bm-arrow-open)";
 
-              return (
+              const PAGE_SIZE = 9;
+  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
+  const safeChainPage = Math.min(chainPage, totalChainPages);
+  const pagedRows = useMemo(
+    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
+    [unifiedRows, safeChainPage],
+  );
+
+  useEffect(() => {
+    setChainPage(1);
+  }, [query, filterMode]);
+
+  return (
                 <path
                   key={`${link.a}-${link.b}-${link.channel}-${idxOnPair}`}
                   d={d}
@@ -804,7 +853,19 @@ export function ChainMap({
             const logo = node.r * 0.86;
             const floatDur = `${(4.2 + (idx % 7) * 0.38).toFixed(2)}s`;
             const floatDelay = `${(-((idx * 0.7) % 4.5)).toFixed(2)}s`;
-            return (
+            const PAGE_SIZE = 9;
+  const totalChainPages = Math.max(1, Math.ceil(unifiedRows.length / PAGE_SIZE));
+  const safeChainPage = Math.min(chainPage, totalChainPages);
+  const pagedRows = useMemo(
+    () => unifiedRows.slice((safeChainPage - 1) * PAGE_SIZE, safeChainPage * PAGE_SIZE),
+    [unifiedRows, safeChainPage],
+  );
+
+  useEffect(() => {
+    setChainPage(1);
+  }, [query, filterMode]);
+
+  return (
               <g
                 key={node.id}
                 filter={isActive ? "url(#bm-glow-active)" : "url(#bm-glow)"}
@@ -949,7 +1010,7 @@ export function ChainMap({
         </div>
 
         <ol className="bm-chain-list">
-          {unifiedRows.map((row, idx) => (
+          {pagedRows.map((row, idx) => (
             <li key={row.name} className={row.name === focusId ? "focused" : ""}>
               <button
                 type="button"
@@ -976,7 +1037,7 @@ export function ChainMap({
                   setModalId(row.name);
                 }}
               >
-                <em>#{idx + 1}</em>
+                <em>#{(safeChainPage - 1) * PAGE_SIZE + idx + 1}</em>
                 {row.image && !broken[row.name] ? (
                   <img
                     src={row.image}
@@ -1004,6 +1065,29 @@ export function ChainMap({
             </li>
           ))}
         </ol>
+        {totalChainPages > 1 && (
+          <div className="bm-sidebar-pager">
+            <button
+              type="button"
+              disabled={safeChainPage <= 1}
+              onClick={() => setChainPage((p) => Math.max(1, p - 1))}
+              aria-label="Previous chains page"
+            >
+              ‹
+            </button>
+            <span>
+              {safeChainPage} / {totalChainPages}
+            </span>
+            <button
+              type="button"
+              disabled={safeChainPage >= totalChainPages}
+              onClick={() => setChainPage((p) => Math.min(totalChainPages, p + 1))}
+              aria-label="Next chains page"
+            >
+              ›
+            </button>
+          </div>
+        )}
       </aside>
     </section>
   );
