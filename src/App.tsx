@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScanView } from "./components/ScanView";
-import { Simulator } from "./components/Simulator";
 import { WebTerminal } from "./components/WebTerminal";
 import type { Lang } from "./i18n";
 import { t } from "./i18n";
@@ -53,7 +52,7 @@ export function App() {
     localStorage.setItem(LANG_CHOSEN_KEY, "1");
     setLang(next);
   }
-  const [tab, setTab] = useState<"diagnose" | "simulate" | "read" | "terminal">("diagnose");
+  const [tab, setTab] = useState<"diagnose" | "read" | "terminal">("diagnose");
   const [index, setIndex] = useState<ChainSummary[]>([]);
   const [selected, setSelected] = useState<string[]>(savedChains);
   const [chains, setChains] = useState<Chain[]>([]);
@@ -292,9 +291,6 @@ export function App() {
             <button type="button" className={tab === "diagnose" ? "on" : ""} onClick={() => setTab("diagnose")}>
               {t(lang, "tabDiagnose")}
             </button>
-            <button type="button" className={tab === "simulate" ? "on" : ""} onClick={() => setTab("simulate")}>
-              {t(lang, "tabSimulate")}
-            </button>
             <button type="button" className={tab === "read" ? "on" : ""} onClick={() => setTab("read")}>
               {t(lang, "tabRead")}
             </button>
@@ -304,7 +300,7 @@ export function App() {
           </nav>
         </div>
 
-        {tab !== "simulate" && tab !== "terminal" ? (
+        {tab !== "terminal" ? (
           <form
             className="bm-searchbar"
             onSubmit={(e) => {
@@ -367,11 +363,6 @@ export function App() {
 
       {loading && <p className="hint bm-loading">{t(lang, "loadingChains")}</p>}
       {bootError && <p className="error bm-loading">{bootError}</p>}
-      {!loading && tab === "simulate" && (
-        <main className="bm-sim-wrap">
-          <Simulator lang={lang} index={index} osmosis={osmosis} luxa={luxa} />
-        </main>
-      )}
       {!loading && tab === "terminal" && (
         <main className="bm-sim-wrap">
           <WebTerminal
@@ -390,7 +381,7 @@ export function App() {
           />
         </main>
       )}
-      {!loading && tab !== "simulate" && tab !== "terminal" && (
+      {!loading && tab !== "terminal" && (
         <ScanView
           lang={lang}
           readOnly={tab === "read"}
