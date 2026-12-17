@@ -7,13 +7,23 @@ import { loadChain } from "../lib/registry";
 import { scanAddress } from "../lib/scan";
 import type { Chain, ChainScan, ChainSummary } from "../types";
 
-type LineTone = "ok" | "bad" | "live" | "dim" | "cmd";
+type LineTone = "ok" | "bad" | "live" | "dim" | "tree";
 
-type TermLine = {
-  id: number;
-  text: string;
-  tone: LineTone;
-};
+type TermEntry =
+  | {
+      kind: "cmd";
+      id: number;
+      cmd: string;
+      time: string;
+      ok: boolean;
+      branch: string;
+    }
+  | {
+      kind: "line";
+      id: number;
+      text: string;
+      tone: LineTone;
+    };
 
 type Props = {
   lang: Lang;
@@ -26,6 +36,11 @@ type Props = {
   luxa?: Chain;
   onScanComplete?: (results: ChainScan[], scannedAddress: string) => void;
 };
+
+function nowTime(): string {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
 
 function downloadFile(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: mime });
@@ -57,22 +72,25 @@ export function WebTerminal({
   onScanComplete,
 }: Props) {
   const nextId = useRef(1);
-  const [lines, setLines] = useState<TermLine[]>(() => [
+  const [entries, setEntries] = useState<TermEntry[]>(() => [
     {
+      kind: "line",
       id: nextId.current++,
-      text: "LUXA IBC Rescue Hub — Interactive Browser Terminal v1.0.0",
+      text: "LUXA IBC Rescue CLI v1.0.0 — 100% client-side browser shell",
       tone: "live",
     },
     {
+      kind: "line",
       id: nextId.current++,
       text:
         lang === "it"
-          ? "100% client-side. Digita 'help' per i comandi o clicca un comando rapido sopra."
-          : "100% client-side. Type 'help' for commands or click a quick command above.",
+          ? "Digita 'help' per vedere i comandi oppure usa i pulsanti rapidi in alto."
+          : "Type 'help' for available commands or use the quick actions above.",
       tone: "dim",
     },
   ]);
   const [input, setInput] = useState("");
+  const [clock, setClock] = useState(nowTime);
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const [running, setRunning] = useState(false);
@@ -80,6 +98,11 @@ export function WebTerminal({
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(nowTime()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (scans.length > 0 && lastScans.length === 0) {
@@ -91,19 +114,39 @@ export function WebTerminal({
     if (bodyRef.current) {
       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
-  }, [lines]);
+  }, [entries]);
 
   const activeScans = lastScans.length > 0 ? lastScans : scans;
+  const activeBranch = `${selected.size} chains`;
 
   const pushLines = (items: { text: string; tone: LineTone }[]) => {
-    setLines((prev) => [
+    setEntries((prev) => [
       ...prev.slice(-300),
-      ...items.map((item) => ({ id: nextId.current++, text: item.text, tone: item.tone })),
+      ...items.map((item) => ({
+        kind: "line" as const,
+        id: nextId.current++,
+        text: item.text,
+        tone: item.tone,
+      })),
     ]);
   };
 
   const pushLine = (text: string, tone: LineTone = "dim") => {
     pushLines([{ text, tone }]);
+  };
+
+  const pushCmd = (cmd: string, ok = true) => {
+    setEntries((prev) => [
+      ...prev.slice(-300),
+      {
+        kind: "cmd",
+        id: nextId.current++,
+        cmd,
+        time: nowTime(),
+        ok,
+        branch: activeBranch,
+      },
+    ]);
   };
 
   const voucherSummary = useMemo(() => {
@@ -125,26 +168,27 @@ export function WebTerminal({
     setHistory((prev) => [trimmed, ...prev.slice(0, 49)]);
     setHistIdx(-1);
     setInput("");
-    pushLine(`luxa@rescue-hub:~$ ${trimmed}`, "cmd");
 
     const parts = trimmed.split(/\s+/);
     const cmd = parts[0].toLowerCase();
     const args = parts.slice(1);
 
     if (cmd === "clear" || cmd === "cls") {
-      setLines([]);
+      setEntries([]);
       return;
     }
 
+    pushCmd(trimmed, true);
+
     if (cmd === "help" || cmd === "?") {
       pushLines([
-        { text: "Available commands:", tone: "live" },
-        { text: "  scan [address] [--chains a,b,c]   Scan address for IBC vouchers & unwind routes", tone: "dim" },
-        { text: "  convert <address> <prefix>        Convert bech32 address to target prefix", tone: "dim" },
-        { text: "  hash <trace_path> <base_denom>    Compute ibc/<SHA256> voucher denom", tone: "dim" },
-        { text: "  chains [--all]                    List selected or all loaded chains", tone: "dim" },
-        { text: "  export json | csv                 Download scan report from browser", tone: "dim" },
-        { text: "  clear                             Clear terminal output", tone: "dim" },
+        { text: "┌─ Available Commands", tone: "live" },
+        { text: "├─ scan [address] [--chains a,b,c]   Scan address for IBC vouchers & unwind routes", tone: "dim" },
+        { text: "├─ convert <address> <prefix>        Convert bech32 address to target prefix", tone: "dim" },
+        { text: "├─ hash <trace_path> <base_denom>    Compute ibc/<SHA256> voucher denom", tone: "dim" },
+        { text: "├─ chains [--all]                    List selected or all loaded chains", tone: "dim" },
+        { text: "├─ export json | csv                 Download scan report from browser", tone: "dim" },
+        { text: "└─ clear                             Clear terminal output", tone: "dim" },
       ]);
       return;
     }
@@ -152,12 +196,14 @@ export function WebTerminal({
     if (cmd === "chains") {
       const showAll = args.includes("--all");
       const list = showAll ? chains : chains.filter((c) => selected.has(c.name));
-      pushLine(
-        `${showAll ? "Loaded" : "Selected"} chains (${list.length}):`,
-        "live",
-      );
-      const rows = list.map((c) => `  ${c.name.padEnd(18)} ${c.chainId.padEnd(22)} prefix=${c.prefix} slip44=${c.slip44}`);
-      for (const r of rows) pushLine(r, "dim");
+      pushLine(`┌─ ${showAll ? "Loaded" : "Selected"} chains (${list.length})`, "live");
+      list.forEach((c, idx) => {
+        const prefixChar = idx === list.length - 1 ? "└─" : "├─";
+        pushLine(
+          `${prefixChar} ${c.name.padEnd(16)} ${c.chainId.padEnd(20)} prefix=${c.prefix.padEnd(10)} slip44=${c.slip44}`,
+          "tree",
+        );
+      });
       return;
     }
 
@@ -173,7 +219,7 @@ export function WebTerminal({
       }
       try {
         const converted = convertAddress(addr, prefix);
-        pushLine(`${addr} -> ${converted}`, "ok");
+        pushLine(`└─ ${addr} -> ${converted}`, "ok");
       } catch (err) {
         pushLine(err instanceof Error ? err.message : String(err), "bad");
       }
@@ -189,8 +235,8 @@ export function WebTerminal({
       try {
         const fullTrace = traceString(tracePath, baseDenom);
         const hashed = await ibcDenomHash(fullTrace);
-        pushLine(`trace: ${fullTrace}`, "dim");
-        pushLine(`denom: ${hashed}`, "ok");
+        pushLine(`├─ trace: ${fullTrace}`, "dim");
+        pushLine(`└─ denom: ${hashed}`, "ok");
       } catch (err) {
         pushLine(err instanceof Error ? err.message : String(err), "bad");
       }
@@ -232,7 +278,7 @@ export function WebTerminal({
           })),
         };
         downloadFile("ibc-rescue-report.json", JSON.stringify(payload, null, 2), "application/json");
-        pushLine(`Downloaded ibc-rescue-report.json (${activeScans.length} chains).`, "ok");
+        pushLine(`└─ Downloaded ibc-rescue-report.json (${activeScans.length} chains).`, "ok");
         return;
       }
       if (fmt === "csv") {
@@ -278,7 +324,7 @@ export function WebTerminal({
           }
         }
         downloadFile("ibc-rescue-report.csv", rows.join("\n"), "text/csv;charset=utf-8");
-        pushLine(`Downloaded ibc-rescue-report.csv (${rows.length - 1} IBC voucher rows).`, "ok");
+        pushLine(`└─ Downloaded ibc-rescue-report.csv (${rows.length - 1} IBC voucher rows).`, "ok");
         return;
       }
       pushLine("Usage: export json | export csv", "bad");
@@ -361,7 +407,7 @@ export function WebTerminal({
       const controller = new AbortController();
       abortRef.current = controller;
       pushLine(
-        `Scanning ${targetAddr} (${sourceChain.prettyName}) across ${targetChains.length} chains...`,
+        `┌─ Scanning ${targetAddr} (${sourceChain.prettyName}) across ${targetChains.length} chains...`,
         "live",
       );
 
@@ -375,9 +421,9 @@ export function WebTerminal({
           luxa,
           signal: controller.signal,
           onProgress: (p) => {
-            if (p.phase === "done") pushLine(`  $${p.chain}: done`, "ok");
-            else if (p.phase === "skipped") pushLine(`  $${p.chain}: skipped (coin_type mismatch)`, "dim");
-            else if (p.phase === "error") pushLine(`  $${p.chain}: error (${p.detail ?? "rpc"})`, "bad");
+            if (p.phase === "done") pushLine(`├─ $${p.chain}: done`, "ok");
+            else if (p.phase === "skipped") pushLine(`├─ $${p.chain}: skipped (coin_type mismatch)`, "dim");
+            else if (p.phase === "error") pushLine(`├─ $${p.chain}: error (${p.detail ?? "rpc"})`, "bad");
           },
         });
         setLastScans(results);
@@ -394,23 +440,23 @@ export function WebTerminal({
             const tag = ready ? "[READY]" : "[BLOCKED]";
             const step = h.plan[0];
             pushLine(
-              `  ${tag} ${r.chain.prettyName}: ${amt} ${h.symbol} (${shortDenom(h.denom)}) -> ${h.originName ?? "origin"}`,
+              `├─ ${tag} ${r.chain.prettyName}: ${amt} ${h.symbol} (${shortDenom(h.denom)}) -> ${h.originName ?? "origin"}`,
               ready ? "ok" : "bad",
             );
             if (step && r.address) {
               const recv = convertAddress(r.address, step.toPrefix);
               const cmdLine = `${r.chain.daemon} tx ibc-transfer transfer ${step.sourcePort} ${step.sourceChannel} ${recv} ${h.amount}${h.denom} --from ${r.address} --chain-id ${r.chain.chainId} --fees ${r.feeAmount}${r.chain.feeDenom}`;
-              pushLine(`    $ ${cmdLine}`, "dim");
+              pushLine(`│    $ ${cmdLine}`, "dim");
             }
           }
         }
         pushLine(
-          `Scan complete: ${results.length} chains, ${totalVouchers} IBC vouchers (${readyCount} ready to unwind).`,
+          `└─ Scan complete: ${results.length} chains, ${totalVouchers} IBC vouchers (${readyCount} ready to unwind).`,
           totalVouchers > 0 ? "ok" : "live",
         );
       } catch (err) {
         if (controller.signal.aborted) {
-          pushLine("Scan aborted by user.", "bad");
+          pushLine("└─ Scan aborted by user.", "bad");
         } else {
           pushLine(err instanceof Error ? err.message : String(err), "bad");
         }
@@ -421,7 +467,7 @@ export function WebTerminal({
       return;
     }
 
-    pushLine(`Unknown command '${cmd}'. Type 'help' for available commands.`, "bad");
+    pushLine(`zsh: command not found: ${cmd}. Type 'help' for available commands.`, "bad");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -448,15 +494,15 @@ export function WebTerminal({
   };
 
   return (
-    <section className="bm-webterm">
-      <div className="bm-webterm-head">
-        <div className="bm-webterm-title">
-          <span className="bm-webterm-dot" />
-          <strong>LUXA Rescue CLI</strong>
-          <span className="bm-webterm-sub">
-            {lang === "it" ? "Terminale interattivo nel browser" : "Interactive in-browser terminal"}
-          </span>
+    <section className="bm-mac-term">
+      {/* macOS Window Titlebar */}
+      <div className="bm-mac-titlebar">
+        <div className="bm-mac-lights" aria-hidden="true">
+          <span className="bm-mac-dot bm-mac-red" />
+          <span className="bm-mac-dot bm-mac-yellow" />
+          <span className="bm-mac-dot bm-mac-green" />
         </div>
+        <div className="bm-mac-title">Terminal — luxa@rescue-hub</div>
         <div className="bm-webterm-chips">
           <button type="button" className="bm-webterm-chip" onClick={() => void runCommand("help")}>
             help
@@ -503,35 +549,79 @@ export function WebTerminal({
         </div>
       </div>
 
+      {/* Terminal Scrollback + Active Powerlevel10k 2-line Prompt */}
       <div
-        className="bm-webterm-body"
+        className="bm-mac-body"
         ref={bodyRef}
         onClick={() => inputRef.current?.focus()}
       >
-        {lines.map((line) => (
-          <div key={line.id} className={`bm-webterm-line bm-webterm-${line.tone}`}>
-            {line.text}
-          </div>
-        ))}
-      </div>
+        {entries.map((entry) =>
+          entry.kind === "cmd" ? (
+            <div key={entry.id} className="bm-p10k-block">
+              <div className="bm-p10k-top">
+                <span className="bm-p10k-left">
+                  <span className="bm-p10k-user">◈ luxa</span>
+                  <span className="bm-p10k-dim"> at </span>
+                  <span className="bm-p10k-host">rescue-hub</span>
+                  <span className="bm-p10k-dim"> in </span>
+                  <span className="bm-p10k-dir">📁 ~/ibc-rescue</span>
+                  <span className="bm-p10k-branch"> ⎇ {entry.branch}</span>
+                </span>
+                <span className="bm-p10k-right">
+                  <span className={entry.ok ? "bm-p10k-ok" : "bm-p10k-err"}>
+                    {entry.ok ? "✓" : "✗"}
+                  </span>
+                  <span className="bm-p10k-time"> ⏱ {entry.time}</span>
+                </span>
+              </div>
+              <div className="bm-p10k-cmdrow">
+                <span className="bm-p10k-bracket">└ $</span>
+                <span className="bm-p10k-cmdtext">{entry.cmd}</span>
+              </div>
+            </div>
+          ) : (
+            <div key={entry.id} className={`bm-webterm-line bm-webterm-${entry.tone}`}>
+              {entry.text}
+            </div>
+          ),
+        )}
 
-      <div className="bm-webterm-prompt">
-        <span className="bm-webterm-ps1">luxa@rescue-hub:~$</span>
-        <input
-          ref={inputRef}
-          type="text"
-          className="bm-webterm-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={
-            lang === "it"
-              ? "Scrivi un comando (es. scan luxa1..., convert luxa1... osmo, help)"
-              : "Type a command (e.g. scan luxa1..., convert luxa1... osmo, help)"
-          }
-          spellCheck={false}
-          autoComplete="off"
-        />
+        {/* Live Interactive Prompt */}
+        <div className="bm-p10k-block bm-p10k-active">
+          <div className="bm-p10k-top">
+            <span className="bm-p10k-left">
+              <span className="bm-p10k-user">◈ luxa</span>
+              <span className="bm-p10k-dim"> at </span>
+              <span className="bm-p10k-host">rescue-hub</span>
+              <span className="bm-p10k-dim"> in </span>
+              <span className="bm-p10k-dir">📁 ~/ibc-rescue</span>
+              <span className="bm-p10k-branch"> ⎇ {activeBranch}</span>
+            </span>
+            <span className="bm-p10k-right">
+              <span className="bm-p10k-ok">✓</span>
+              <span className="bm-p10k-time"> ⏱ {clock}</span>
+            </span>
+          </div>
+          <div className="bm-p10k-cmdrow">
+            <span className="bm-p10k-bracket">└ $</span>
+            <input
+              ref={inputRef}
+              type="text"
+              className="bm-webterm-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                lang === "it"
+                  ? "scan luxa1... | convert luxa1... osmo | help"
+                  : "scan luxa1... | convert luxa1... osmo | help"
+              }
+              spellCheck={false}
+              autoComplete="off"
+              autoFocus
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
