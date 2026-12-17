@@ -1,18 +1,22 @@
 import { bech32 } from "bech32";
 
+export function cleanBech32(address: string): string {
+  return address.replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
+}
+
 export function convertAddress(address: string, prefix: string): string {
-  const decoded = bech32.decode(address);
-  if (decoded.prefix === prefix) return address;
+  const decoded = bech32.decode(cleanBech32(address));
+  if (decoded.prefix === prefix) return cleanBech32(address);
   return bech32.encode(prefix, decoded.words);
 }
 
 export function addressPrefix(address: string): string {
-  return bech32.decode(address.trim()).prefix;
+  return bech32.decode(cleanBech32(address)).prefix;
 }
 
 export function isBech32(address: string): boolean {
   try {
-    bech32.decode(address.trim());
+    bech32.decode(cleanBech32(address));
     return true;
   } catch {
     return false;

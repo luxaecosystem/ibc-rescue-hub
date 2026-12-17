@@ -144,7 +144,7 @@ const dict = {
     notListedHere: "Questo hash non è l’asset listato",
     cancel: "Annulla",
     retryPoll: "Ricontrolla l’arrivo",
-    modeNote: "Sola lettura: nessun pulsante di firma.",
+    modeNote: "Modalità sola lettura: analizza qualsiasi indirizzo, traccia i voucher IBC e genera i comandi CLI senza mai chiedere firme o transazioni al wallet.",
   },
   en: {
     tagline: "An unreadable IBC voucher still has a way home. This page rebuilds it in the browser: no custody, no server.",
@@ -289,7 +289,7 @@ const dict = {
     notListedHere: "This hash is not the listed asset",
     cancel: "Cancel",
     retryPoll: "Check arrival again",
-    modeNote: "Read only: no sign button.",
+    modeNote: "Read-only audit mode: inspects any address, traces IBC vouchers, and generates CLI commands without requesting wallet signatures or transactions.",
   },
 } as const;
 
