@@ -539,7 +539,16 @@ export function ChainMap({
                       <div><span>Chain ID</span><code>{modalChain.chainId}</code></div>
                       <div><span>Prefix</span><code>{modalChain.prefix}1...</code></div>
                       <div><span>Denom</span><code>{modalChain.feeDenom || modalChain.symbol}</code></div>
-                      {modalChain.rest && <div><span>REST</span><code>{modalChain.rest}</code></div>}
+                      {modalChain.rest && (
+                        <div>
+                          <span>REST</span>
+                          <code>
+                            {Array.isArray(modalChain.rest)
+                              ? `${modalChain.rest[0] || ""}${modalChain.rest.length > 1 ? ` (+${modalChain.rest.length - 1})` : ""}`
+                              : modalChain.rest}
+                          </code>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
