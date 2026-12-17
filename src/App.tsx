@@ -564,7 +564,12 @@ export function App() {
         </div>
 
         <div className="bm-footer-bottom">
-          <span>© 2026 LUXA Ecosystem · {t(lang, "footer")} · v{APP_VERSION}</span>
+          <span>
+            © 2026{" "}
+            <strong className="bm-brand-luxa">LUXA</strong>
+            <strong className="bm-brand-eco">ECOSYSTEM</strong>{" "}
+            · {t(lang, "footer")} · v{APP_VERSION}
+          </span>
         </div>
       </footer>
       <dialog
