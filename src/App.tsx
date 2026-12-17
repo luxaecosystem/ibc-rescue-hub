@@ -65,6 +65,7 @@ export function App() {
   const [wallets, setWallets] = useState(detectWallets);
   const [walletOpen, setWalletOpen] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
+  const [connectingWallet, setConnectingWallet] = useState<WalletKind | null>(null);
   const [address, setAddress] = useState("");
   const [scans, setScans] = useState<ChainScan[]>([]);
   const [progress, setProgress] = useState<string[]>([]);
@@ -131,8 +132,10 @@ export function App() {
   const activeChains = chains.filter((chain) => selected.includes(chain.name));
 
   async function chooseWallet(kind: WalletKind) {
+    if (connectingWallet) return;
     setWalletError(null);
     if (!wallets[kind]) return;
+    setConnectingWallet(kind);
     try {
       const next = await connectWallet(kind, chains.length ? chains : activeChains);
       setSession(next);
@@ -140,7 +143,18 @@ export function App() {
       if (preferred) setAddress(preferred);
       setWalletOpen(false);
     } catch (err) {
-      setWalletError(err instanceof Error ? err.message : String(err));
+      const raw = err instanceof Error ? err.message : String(err);
+      if (raw.toUpperCase().includes("VAULT_LOCKED")) {
+        setWalletError(
+          lang === "it"
+            ? "Spider Vault è bloccato: sbloccalo nell'estensione e clicca di nuovo Connetti."
+            : "Spider Vault is locked — unlock it in the extension popup and click Connect again.",
+        );
+      } else {
+        setWalletError(raw);
+      }
+    } finally {
+      setConnectingWallet(null);
     }
   }
 
@@ -574,27 +588,99 @@ export function App() {
       </footer>
       <dialog
         ref={dialogRef}
+        className="bm-wallet-dialog"
         onClose={() => setWalletOpen(false)}
       >
-        <h2>{t(lang, "walletTitle")}</h2>
-        <p className="muted">{t(lang, "walletBody")}</p>
-        <div className="wallet-list">
-          {(Object.keys(walletLabels) as WalletKind[]).map((kind) =>
-            wallets[kind] ? (
-              <button key={kind} type="button" onClick={() => void chooseWallet(kind)}>
-                <span>{walletLabels[kind]}</span>
-                <span>{t(lang, "connect")}</span>
+        <div className="bm-wallet-head">
+          <div className="bm-wallet-head-left">
+            <span className="bm-wallet-shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  fill="currentColor"
+                  d="M21 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm0 9H5V9h16v7zm-3-3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM18 4H6a1 1 0 0 0 0 2h12a1 1 0 1 0 0-2z"
+                />
+              </svg>
+            </span>
+            <div>
+              <h2>{t(lang, "walletTitle")}</h2>
+              <p className="bm-wallet-sub">{t(lang, "walletBody")}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="bm-wallet-x"
+            aria-label={t(lang, "close")}
+            onClick={() => setWalletOpen(false)}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="bm-wallet-list">
+          {(Object.keys(walletLabels) as WalletKind[]).map((kind) => {
+            const installed = wallets[kind];
+            const isConnecting = connectingWallet === kind;
+            const badgeColor =
+              kind === "spider" ? "#22d3ee" : kind === "keplr" ? "#a855f7" : "#38bdf8";
+            return installed ? (
+              <button
+                key={kind}
+                type="button"
+                className="bm-wallet-card"
+                disabled={Boolean(connectingWallet)}
+                onClick={() => void chooseWallet(kind)}
+              >
+                <span className="bm-wallet-left">
+                  <span className="bm-wallet-avatar" style={{ borderColor: badgeColor, color: badgeColor }}>
+                    {kind === "spider" ? "SV" : kind === "keplr" ? "K" : "C"}
+                  </span>
+                  <span className="bm-wallet-info">
+                    <strong>{walletLabels[kind]}</strong>
+                    <small>
+                      <i className="bm-wallet-dot" />
+                      {lang === "it" ? "Rilevato" : "Detected"}
+                    </small>
+                  </span>
+                </span>
+                <span className="bm-wallet-cta">
+                  {isConnecting
+                    ? lang === "it"
+                      ? "Connessione..."
+                      : "Connecting..."
+                    : t(lang, "connect")}
+                </span>
               </button>
             ) : (
-              <a key={kind} href={WALLET_LINKS[kind]} target="_blank" rel="noreferrer">
-                <span>{walletLabels[kind]}</span>
-                <span>{t(lang, "install")}</span>
+              <a
+                key={kind}
+                href={WALLET_LINKS[kind]}
+                target="_blank"
+                rel="noreferrer"
+                className="bm-wallet-card muted"
+              >
+                <span className="bm-wallet-left">
+                  <span className="bm-wallet-avatar" style={{ borderColor: "rgba(148,163,184,0.3)", color: "#94a3b8" }}>
+                    {kind === "spider" ? "SV" : kind === "keplr" ? "K" : "C"}
+                  </span>
+                  <span className="bm-wallet-info">
+                    <strong>{walletLabels[kind]}</strong>
+                    <small>{lang === "it" ? "Non installato" : "Not installed"}</small>
+                  </span>
+                </span>
+                <span className="bm-wallet-cta ghost">{t(lang, "install")} ↗</span>
               </a>
-            ),
-          )}
+            );
+          })}
         </div>
-        {walletError && <p className="error">{walletError}</p>}
-        <div className="actions">
+
+        {walletError && <p className="bm-wallet-error">{walletError}</p>}
+
+        <div className="bm-wallet-foot">
+          <span>
+            {lang === "it"
+              ? "100% client-side · Nessuna chiave lascia il browser"
+              : "100% client-side · Keys never leave your browser"}
+          </span>
           <button type="button" className="ghost" onClick={() => setWalletOpen(false)}>
             {t(lang, "close")}
           </button>

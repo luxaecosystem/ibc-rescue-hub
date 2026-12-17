@@ -122,39 +122,38 @@ async function suggestIfNeeded(provider: CosmosProvider, chain: Chain, force = f
 export async function connectWallet(kind: WalletKind, chains: Chain[]): Promise<WalletSession> {
   const provider = providerFor(kind);
   if (!provider) throw new Error("wallet-missing");
-  for (const chain of chains) {
-    await suggestIfNeeded(provider, chain);
-  }
+  if (chains.length === 0) throw new Error("no-chains-loaded");
+
+  // Connect using a single primary chain so the extension only opens ONE popup.
+  const primary =
+    chains.find((c) => c.name === "cosmoshub") ??
+    chains.find((c) => c.name === "luxa") ??
+    chains[0];
+
   try {
-    await provider.enable(chains.map((chain) => chain.chainId));
+    await provider.enable(primary.chainId);
   } catch (err) {
-    for (const chain of chains) {
-      try {
-        await suggestIfNeeded(provider, chain, true);
-      } catch {
-        /* the wallet may already know the chain */
-      }
+    const msg = err instanceof Error ? err.message : String(err);
+    const upper = msg.toUpperCase();
+    // Do NOT trigger experimentalSuggestChain if the vault is simply locked or the user rejected.
+    if (upper.includes("LOCKED") || upper.includes("REJECT") || upper.includes("CANCEL") || upper.includes("DENIED")) {
+      throw new Error(msg);
     }
     try {
-      await provider.enable(chains.map((chain) => chain.chainId));
+      await suggestIfNeeded(provider, primary, true);
+      await provider.enable(primary.chainId);
     } catch {
-      throw err instanceof Error ? err : new Error("enable-rejected");
+      throw err instanceof Error ? err : new Error(msg || "enable-rejected");
     }
   }
 
+  const key = await provider.getKey(primary.chainId);
+  const accountName: string = key.name || kind;
   const addresses: Record<string, string> = {};
-  const bySlip = new Map<number, string>();
-  let accountName: string = kind;
   for (const chain of chains) {
-    const existing = bySlip.get(chain.slip44);
-    if (existing) {
-      addresses[chain.name] = convertAddress(existing, chain.prefix);
-      continue;
+    if (chain.slip44 === primary.slip44) {
+      addresses[chain.name] = convertAddress(key.bech32Address, chain.prefix);
     }
-    const key = await provider.getKey(chain.chainId);
-    accountName = key.name || accountName;
-    bySlip.set(chain.slip44, key.bech32Address);
-    addresses[chain.name] = key.bech32Address;
   }
   return { kind, accountName, provider, addresses };
 }
