@@ -6,7 +6,7 @@ import { buildTransferCli } from "../lib/cli";
 import { formatUnits } from "../lib/format";
 import { classifyHolding, holdingBlockReason } from "../lib/holding";
 import type { Chain, ChainScan, ChainSummary, GasAlert, IbcHolding, UnwindJob, WalletSession } from "../types";
-import { ChainMap } from "./ChainMap";
+import { ChainMap, type MapFilter } from "./ChainMap";
 import { CopyButton } from "./CopyButton";
 import { TokenCard } from "./TokenCard";
 
@@ -32,6 +32,7 @@ export function ScanView({
   formError,
   session,
   chainErrors,
+  mapFilter,
   onToggle,
   onSelectDefaults,
   onAdd,
@@ -52,6 +53,7 @@ export function ScanView({
   formError: string | null;
   session: WalletSession | null;
   chainErrors: { name: string; error: string }[];
+  mapFilter?: MapFilter;
   onToggle: (name: string) => void;
   onSelectDefaults: () => void;
   onAdd: (name: string) => void;
@@ -382,6 +384,7 @@ export function ScanView({
         moreChains={moreChains}
         scans={scans}
         index={index}
+        mapFilter={mapFilter}
         onToggle={onToggle}
         onSelectDefaults={onSelectDefaults}
         onAdd={onAdd}

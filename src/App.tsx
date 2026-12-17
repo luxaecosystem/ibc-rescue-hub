@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { MapFilter } from "./components/ChainMap";
 import { ScanView } from "./components/ScanView";
 import { WebTerminal } from "./components/WebTerminal";
 import type { Lang } from "./i18n";
@@ -53,6 +54,7 @@ export function App() {
     setLang(next);
   }
   const [tab, setTab] = useState<"diagnose" | "read" | "terminal">("diagnose");
+  const [mapFilter, setMapFilter] = useState<MapFilter>("scanned");
   const [index, setIndex] = useState<ChainSummary[]>([]);
   const [selected, setSelected] = useState<string[]>(savedChains);
   const [chains, setChains] = useState<Chain[]>([]);
@@ -282,6 +284,22 @@ export function App() {
     cosmostation: "Cosmostation",
   };
 
+  const scanStats = useMemo(() => {
+    let activeChains = 0;
+    let ibcChains = 0;
+    let readyVouchers = 0;
+    let blockedVouchers = 0;
+    for (const s of scans) {
+      if (s.ibc.length > 0 || s.native.length > 0) activeChains++;
+      if (s.ibc.length > 0) ibcChains++;
+      for (const h of s.ibc) {
+        if (h.health?.open && h.health.clientActive && s.gasOk) readyVouchers++;
+        else blockedVouchers++;
+      }
+    }
+    return { activeChains, ibcChains, readyVouchers, blockedVouchers };
+  }, [scans]);
+
   return (
     <div className="bm-shell">
       <header className="bm-topbar">
@@ -348,16 +366,67 @@ export function App() {
 
       <div className="bm-subbar">
         <div className="bm-steps-inline">
-          <span className="bm-step-pill"><b>01</b> {t(lang, "stepScan")}</span>
-          <span className="bm-step-sep">→</span>
-          <span className="bm-step-pill"><b>02</b> {t(lang, "stepTrace")}</span>
-          <span className="bm-step-sep">→</span>
-          <span className="bm-step-pill"><b>03</b> {t(lang, "stepHealth")}</span>
-          <span className="bm-step-sep">→</span>
-          <span className="bm-step-pill"><b>04</b> {t(lang, "stepUnwind")}</span>
+          {scans.length > 0 && tab !== "terminal" ? (
+            <>
+              <button
+                type="button"
+                className={`bm-filter-pill ${mapFilter === "scanned" ? "on" : ""}`}
+                onClick={() => setMapFilter("scanned")}
+              >
+                {lang === "it" ? "Scansionate" : "Scanned"} ({scanStats.activeChains})
+              </button>
+              <button
+                type="button"
+                className={`bm-filter-pill ${mapFilter === "ibc" ? "on" : ""}`}
+                onClick={() => setMapFilter("ibc")}
+              >
+                IBC ({scanStats.ibcChains})
+              </button>
+              <button
+                type="button"
+                className={`bm-filter-pill ok ${mapFilter === "ready" ? "on" : ""}`}
+                onClick={() => setMapFilter("ready")}
+              >
+                {lang === "it" ? "Pronti" : "Ready"} ({scanStats.readyVouchers})
+              </button>
+              <button
+                type="button"
+                className={`bm-filter-pill bad ${mapFilter === "blocked" ? "on" : ""}`}
+                onClick={() => setMapFilter("blocked")}
+              >
+                {lang === "it" ? "Bloccati" : "Blocked"} ({scanStats.blockedVouchers})
+              </button>
+              <button
+                type="button"
+                className={`bm-filter-pill ${mapFilter === "all-chains" ? "on" : ""}`}
+                onClick={() => setMapFilter("all-chains")}
+              >
+                {lang === "it" ? "Tutte" : "All"} ({selected.length})
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="bm-step-pill">
+                <b>{selected.length}</b> {lang === "it" ? "chain attive" : "active chains"}
+              </span>
+              {tab !== "terminal" && (
+                <button
+                  type="button"
+                  className="bm-filter-pill"
+                  onClick={() => setTab("terminal")}
+                >
+                  {lang === "it" ? "Apri Terminale" : "Open Terminal"}
+                </button>
+              )}
+            </>
+          )}
         </div>
         <span className="bm-subbar-hint">
-          {tab === "read" ? t(lang, "readHint") : t(lang, "diagnoseHint")}
+          {scans.length > 0 && tab !== "terminal"
+            ? `${scanStats.readyVouchers} ${lang === "it" ? "pronti" : "ready"} · ${scanStats.blockedVouchers} ${lang === "it" ? "bloccati" : "blocked"}`
+            : tab === "read"
+              ? t(lang, "readHint")
+              : t(lang, "diagnoseHint")}
         </span>
       </div>
 
@@ -397,6 +466,7 @@ export function App() {
           formError={formError}
           session={session}
           chainErrors={chainErrors}
+          mapFilter={mapFilter}
           onToggle={(name) => setSelected((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]))}
           onSelectDefaults={() => {
             const loadedNames = chains.map((c) => c.name);

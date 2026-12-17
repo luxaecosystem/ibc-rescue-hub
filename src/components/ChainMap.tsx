@@ -60,16 +60,40 @@ function nodeId(chainId: string | undefined, pretty: string, chains: Chain[], in
   return found?.name || pretty || chainId || "";
 }
 
-function build(activeChains: Chain[], allChains: Chain[], scans: ChainScan[], index: ChainSummary[]) {
-  const ids = new Set(activeChains.map((chain) => chain.name));
+export type MapFilter = "scanned" | "ibc" | "ready" | "blocked" | "all-chains";
+
+function build(
+  activeChains: Chain[],
+  allChains: Chain[],
+  scans: ChainScan[],
+  index: ChainSummary[],
+  mapFilter: MapFilter = "scanned",
+) {
+  const hasScans = scans.length > 0 && mapFilter !== "all-chains";
+  const ids = new Set<string>(hasScans ? [] : activeChains.map((chain) => chain.name));
   const links = new Map<string, GLink>();
   const tokenNodes: GNode[] = [];
 
   for (const scan of scans) {
-    if (scan.ibc.length > 0 || scan.native.length > 0) {
+    const filteredIbc = scan.ibc.filter((h) => {
+      const ready = Boolean(h.health?.open && h.health.clientActive && scan.gasOk);
+      if (mapFilter === "ready") return ready;
+      if (mapFilter === "blocked") return !ready;
+      return true;
+    });
+
+    const includeChain =
+      mapFilter === "all-chains" ||
+      (mapFilter === "scanned" && (filteredIbc.length > 0 || scan.native.length > 0)) ||
+      (mapFilter === "ibc" && filteredIbc.length > 0) ||
+      ((mapFilter === "ready" || mapFilter === "blocked") && filteredIbc.length > 0);
+
+    if (includeChain) {
       ids.add(scan.chain.name);
     }
-    for (const holding of scan.ibc) {
+    if (!includeChain && hasScans) continue;
+
+    for (const holding of filteredIbc) {
       const hostId = scan.chain.name;
       // Add true IBC route links from denom trace hops (origin -> holder)
       for (const hop of holding.hops) {
@@ -125,6 +149,11 @@ function build(activeChains: Chain[], allChains: Chain[], scans: ChainScan[], in
         kind: "token",
       });
     }
+  }
+
+  // If a scan ran with no active balances/vouchers at all, fall back to activeChains
+  if (hasScans && ids.size === 0 && mapFilter === "scanned") {
+    for (const chain of activeChains) ids.add(chain.name);
   }
 
   const scanByChain = new Map(scans.map((s) => [s.chain.name, s]));
@@ -286,6 +315,7 @@ export function ChainMap({
   moreChains,
   scans,
   index,
+  mapFilter = "scanned",
   onToggle,
   onSelectDefaults,
   onAdd,
@@ -297,6 +327,7 @@ export function ChainMap({
   moreChains: ChainSummary[];
   scans: ChainScan[];
   index: ChainSummary[];
+  mapFilter?: MapFilter;
   onToggle: (name: string) => void;
   onSelectDefaults: () => void;
   onAdd: (name: string) => void;
@@ -307,9 +338,9 @@ export function ChainMap({
     [chains, selected],
   );
   const graph = useMemo(() => {
-    const built = build(activeChains, chains, scans, index);
+    const built = build(activeChains, chains, scans, index, mapFilter);
     return { nodes: place(built.nodes, built.links), links: built.links };
-  }, [activeChains, chains, scans, index]);
+  }, [activeChains, chains, scans, index, mapFilter]);
 
   const [nodes, setNodes] = useState(graph.nodes);
   const [hover, setHover] = useState<string | null>(null);

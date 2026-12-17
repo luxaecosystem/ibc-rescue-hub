@@ -1812,3 +1812,41 @@ dialog h2 { margin: 0; font-size: 32px; }
 .bm-webterm-input::placeholder {
   color: #475569;
 }
+
+.bm-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.bm-filter-pill:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #f8fafc;
+}
+
+.bm-filter-pill.on {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: #22d3ee;
+  color: #7dd3fc;
+}
+
+.bm-filter-pill.ok.on {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+
+.bm-filter-pill.bad.on {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: #f43f5e;
+  color: #fda4af;
+}
