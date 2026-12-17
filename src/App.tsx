@@ -437,23 +437,44 @@ export function App() {
             <div className="bm-footer-col">
               <span className="bm-footer-heading">CONTACT</span>
               <div className="bm-footer-links">
-                <a href="mailto:contact@luxaecosystem.xyz" className="bm-footer-btn">E-Mail</a>
-                <a href="https://x.com/luxaecosystem" target="_blank" rel="noreferrer" className="bm-footer-btn">X</a>
-                <a href="https://t.me/LuxaTokenCommunity" target="_blank" rel="noreferrer" className="bm-footer-btn">Telegram</a>
+                <a href="mailto:contact@luxaecosystem.xyz" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 3.2V17h16V8.2l-8 5.3-8-5.3zm8 2.9L19.4 6H4.6L12 11.1z" /></svg>
+                  E-Mail
+                </a>
+                <a href="https://x.com/luxaecosystem" target="_blank" rel="noreferrer" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2H21.5l-7.11 8.126L22.75 22h-6.545l-5.126-6.705L5.21 22H1.95l7.606-8.693L1.5 2h6.71l4.633 6.126L18.244 2zm-1.14 18.04h1.804L7.234 3.857H5.3L17.104 20.04z" /></svg>
+                  X
+                </a>
+                <a href="https://t.me/LuxaTokenCommunity" target="_blank" rel="noreferrer" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.94 3.45a1.1 1.1 0 0 0-1.16-.17L2.77 10.69a1.05 1.05 0 0 0 .06 1.98l4.53 1.49 1.74 5.56a1 1 0 0 0 1.69.39l2.63-2.69 4.78 3.55a1.1 1.1 0 0 0 1.73-.66L22.2 4.65a1.1 1.1 0 0 0-.26-1.2zM9.4 13.73l8.67-5.64-6.79 6.82-.32 3.16-1.56-4.34z" /></svg>
+                  Telegram
+                </a>
               </div>
             </div>
             <div className="bm-footer-col">
               <span className="bm-footer-heading">ECOSYSTEM</span>
               <div className="bm-footer-links">
-                <a href="https://luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">Website</a>
-                <a href="https://explorer.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">Explorer</a>
-                <a href="https://banking.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">LUXA Bank</a>
+                <a href="https://luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-3.17a14.4 14.4 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a7.8 7.8 0 0 1 0-4h3.38a16.4 16.4 0 0 0-.14 2c0 .68.05 1.35.14 2H4.26zm.81 2h3.17c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.07 16zm3.17-8H5.07a8.03 8.03 0 0 1 4.55-3.56A14.4 14.4 0 0 0 8.24 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.3 14.3 0 0 1-.16-2c0-.68.06-1.35.16-2h4.68c.1.65.16 1.32.16 2s-.06 1.35-.16 2zm.04 5.56c.6-1.11 1.06-2.31 1.38-3.56h3.17a8.03 8.03 0 0 1-4.55 3.56zM16.36 14c.09-.65.14-1.32.14-2s-.05-1.35-.14-2h3.38a7.8 7.8 0 0 1 0 4h-3.38z" /></svg>
+                  Website
+                </a>
+                <a href="https://explorer.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.6 8 12 11.7 5.4 8 12 4.3zM5 9.7l6 3.4v6.6l-6-3.3V9.7zm8 10v-6.6l6-3.4v6.7l-6 3.3z" /></svg>
+                  Explorer
+                </a>
+                <a href="https://banking.luxaecosystem.xyz" target="_blank" rel="noreferrer" className="bm-footer-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-3v7h-2.5v-7h-3v7H8v-7H5z" /></svg>
+                  LUXA Bank
+                </a>
               </div>
             </div>
             <div className="bm-footer-col">
               <span className="bm-footer-heading">OPEN SOURCE</span>
               <div className="bm-footer-links">
-                <a href="https://github.com/luxaecosystem/ibc-rescue-hub" target="_blank" rel="noreferrer" className="bm-footer-btn accent">GitHub Repo</a>
+                <a href="https://github.com/luxaecosystem/ibc-rescue-hub" target="_blank" rel="noreferrer" className="bm-footer-btn accent">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.28.1-2.66 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.41.1 2.66.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z" /></svg>
+                  GitHub Repo
+                </a>
               </div>
             </div>
           </div>
