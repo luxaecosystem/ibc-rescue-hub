@@ -1419,16 +1419,17 @@ dialog h2 { margin: 0; font-size: 32px; }
   gap: 8px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  color: #7dd3fc;
   font-size: 12px;
 }
 .bm-footer-pill i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: #22d3ee;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
   display: inline-block;
 }
 .bm-footer-cols {
