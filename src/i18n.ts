@@ -2,7 +2,6 @@ export type Lang = "it" | "en";
 
 const dict = {
   it: {
-    tagline: "Il voucher IBC illeggibile ha una strada per tornare indietro. Questa pagina la ricostruisce nel browser: niente custodia, niente server.",
     tabDiagnose: "Diagnosi",
     tabSimulate: "Simulatore",
     tabRead: "Solo lettura",
@@ -149,7 +148,6 @@ const dict = {
     terminalNote: "Terminale CLI Interattivo: esegui scansioni IBC dal vivo, risolvi percorsi denom, verifica canali/tx ed esporta report JSON o CSV in modalità Browser o Server isolato — le chiavi restano sempre nel wallet.",
   },
   en: {
-    tagline: "An unreadable IBC voucher still has a way home. This page rebuilds it in the browser: no custody, no server.",
     tabDiagnose: "Diagnose",
     tabSimulate: "Simulator",
     tabRead: "Read only",

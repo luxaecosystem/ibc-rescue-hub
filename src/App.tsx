@@ -366,9 +366,7 @@ export function App() {
               {scanning ? t(lang, "scanning") : t(lang, "scan")}
             </button>
           </form>
-        ) : (
-          <div className="bm-topbar-title">{t(lang, "tagline")}</div>
-        )}
+        ) : null}
 
         <div className="bm-top-actions">
           <div className="lang" role="group" aria-label={lang === "it" ? "Lingua" : "Language"}>
