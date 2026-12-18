@@ -463,6 +463,14 @@ dialog h2 { margin: 0; font-size: 32px; }
   flex-direction: column;
   background: #05060f;
 }
+.dashboard {
+  background-image: url('/assets/rescue-hub-bg.png');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: #050711;
+}
 .bm-topbar {
   display: grid;
   grid-template-columns: 1fr minmax(280px, 560px) 1fr;
@@ -661,8 +669,7 @@ dialog h2 { margin: 0; font-size: 32px; }
   height: 100%;
   background:
     radial-gradient(circle at 52% 48%, rgba(139, 92, 246, 0.12), transparent 44%),
-    radial-gradient(circle at 30% 70%, rgba(6, 182, 212, 0.08), transparent 40%),
-    #05060f;
+    radial-gradient(circle at 30% 70%, rgba(6, 182, 212, 0.08), transparent 40%);
   overflow: hidden;
 }
 .bm-stage > svg {

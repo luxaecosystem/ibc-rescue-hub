@@ -341,7 +341,7 @@ export function App() {
   }, [scans]);
 
   return (
-    <div className="bm-shell">
+    <div className="bm-shell dashboard">
       <header className="bm-topbar">
         <div className="bm-brand">
           <img className="bm-mark" src="/logo.png" alt="IBC Rescue Hub" />
